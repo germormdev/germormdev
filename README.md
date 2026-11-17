@@ -1,13 +1,13 @@
-# CargoLog — сайт
+# VecturaBook — витрина vecturabook.com
 
 ## ИСТОЧНИК — NAS (слово German 04.10.2026)
 
-Источник витрины — bare-репозиторий `/volume1/Gromoz/CargoLogSite/Git/CargoLogSite.git` на NAS, рабочий клон — `/volume1/Gromoz/CargoLogSite/work`.
-Любое устройство клонирует оттуда (`ssh://Gromoz@192.168.50.21/volume1/Gromoz/CargoLogSite/Git/CargoLogSite.git`, ПК — `F:\CargoLogSite`,
-мак — `~/dev/cargologsite`) и пушит в `main` обратно. Хук `post-receive` на NAS подтягивает рабочий клон и `Y:\CargoLog\Site` (копия для
+Источник витрины — bare-репозиторий `/volume1/Gromoz/VecturaSite/Git/VecturaSite.git` на NAS, рабочий клон — `/volume1/Gromoz/VecturaSite/work`.
+Любое устройство клонирует оттуда (`ssh://Gromoz@192.168.50.21/volume1/Gromoz/VecturaSite/Git/VecturaSite.git`, ПК — `F:\VecturaSite`,
+мак — `~/dev/vecturasite`) и пушит в `main` обратно. Хук `post-receive` на NAS подтягивает рабочий клон и `Y:\VecturaBook\Site` (копия для
 просмотра) и отправляет `main` на GitHub Pages (`germormdev/germormdev.github.io`, домен `vecturabook.com`) ключом, который лежит только
-на NAS (`/volume1/secrets/github`). Не ушло на GitHub — пуш в NAS всё равно принят, причина в `CargoLogSite/github-push.log`, повтор:
-`sh /volume1/Gromoz/CargoLogSite/Git/push-to-github.sh`. Напрямую на GitHub с устройств больше не пушат.
+на NAS (`/volume1/secrets/github`). Не ушло на GitHub — пуш в NAS всё равно принят, причина в `VecturaSite/github-push.log`, повтор:
+`sh /volume1/Gromoz/VecturaSite/Git/push-to-github.sh`. Напрямую на GitHub с устройств больше не пушат.
 
 GitHub Pages, ветка `main`, домен `vecturabook.com` (репозиторий `germormdev.github.io`; старый адрес github.io мёртв и только перекидывает).
 Пять страниц: `index.html` (EN), `ru.html`, `he.html`, `privacy.html`, `versions.html`.
@@ -37,7 +37,7 @@ python site_check.py
 gtag подключён на всех пяти страницах ровно один раз · ни на одном языке не
 вернулось обещание, что данные или местоположение не уходят на серверы.
 
-Зубы сторожа проверяются укусом: `Y:\CargoLog\Scratch\2026-09-03-sait-blok-A\d4-ukus-storozha.py`
+Зубы сторожа проверяются укусом: `Y:\VecturaBook\Scratch\2026-09-03-sait-blok-A\d4-ukus-storozha.py`
 подсовывает восемь дефектов по одному. Зелёный сторож без укуса не принимается.
 
 ---
@@ -53,7 +53,7 @@ gtag подключён на всех пяти страницах ровно о�
 файл качается только после загрузки страницы, вне экрана беззвучный ролик стоит на паузе, при «экономии
 трафика» в браузере ждёт кнопки.
 
-Замена ролика (источник — `Y:\CargoLog\ForGerman\<дата>-reklamnyj-rolik\VecturaBook-promo-<язык>.mp4`).
+Замена ролика (источник — `Y:\VecturaBook\ForGerman\<дата>-reklamnyj-rolik\VecturaBook-promo-<язык>.mp4`).
 ⛔ Звук — трек German (AAC 320 кбит/с), только копией (`-c:a copy`), не перекодировать:
 
 ```
@@ -71,10 +71,10 @@ ffmpeg -ss 12 -i video/promo-ru.mp4 -frames:v 1 -q:v 4 video/promo-ru.jpg   # о
 ролика, вкладок нет, `promo.js` не ищет MOV), укусы N, O, P, Q, S (звук MP3), T (ветка MOV).
 Кнопка звука — в верхнем углу кадра: надписи ролика бывают только внизу и посередине (German 27.10.2026).
 
-Ролик заменён 08.11.2026 на новый из `Y:\CargoLog\ForGerman\2026-11-07-kadry-rolik\rolik-<язык>.mp4` (1080p → 720p той же
+Ролик заменён 08.11.2026 на новый из `Y:\VecturaBook\ForGerman\2026-11-07-kadry-rolik\rolik-<язык>.mp4` (1080p → 720p той же
 командой, звук копией; RuStore в конце только у русского — так задумано German).
 
-Ролик заменён 13.11.2026 на ролик Клода Мака 12.11 с карточкой со значками (`Y:\CargoLog\ForGerman\2026-11-12-rolik-znachki\VecturaBook-promo-<язык>.mp4`,
+Ролик заменён 13.11.2026 на ролик Клода Мака 12.11 с карточкой со значками (`Y:\VecturaBook\ForGerman\2026-11-12-rolik-znachki\VecturaBook-promo-<язык>.mp4`,
 sha256 = NAS): у каждой ссылки финальной карточки значок, App Store официальным значком; 720p той же командой, звук побайтно = источник.
 
 ---
@@ -91,8 +91,8 @@ sha256 = NAS): у каждой ссылки финальной карточки 
 ⛔ **Пока VecturaBook нет в App Store, ссылка стоит с атрибутом `hidden`** (`<a data-appstore-badge hidden …>`). Снимает его
 сторож NAS `tools/appstore-badge-keeper.py` (установлен `/usr/local/sbin/appstore-badge-keeper.py`, `/etc/crontab` под Gromoz, :23
 каждый час): спрашивает открытый поиск Apple `itunes.apple.com/lookup?id=6830076619` в us/il/gb/de/ru, нашёл — коммит в `main`
-с тремя страницами, пуш (хук отправит на GitHub Pages), телеграм German; отметка `CargoLogSite/.appstore-badge-keeper.done`,
-журнал `CargoLogSite/appstore-badge-keeper.log`. Руками `hidden` не снимать и не возвращать. 12.11.2026: сторож сутки не видел VecturaBook, хотя она в App Store с 11.11 — тот же адрес поиска Apple отдавал закэшированный «0»; теперь метка против кэша и три попытки на страну, каждый запуск — строка в журнал. Значок включён сторожем 12.11.2026 11:25 (коммит 8d502be). Ссылка `https://apps.apple.com/app/id6830076619`: на iPhone — переход в приложение App Store (`itms-appss://`), в браузере — карточка «VecturaBook App - App Store». Посетители сайта к Apple за
+с тремя страницами, пуш (хук отправит на GitHub Pages), телеграм German; отметка `VecturaSite/.appstore-badge-keeper.done`,
+журнал `VecturaSite/appstore-badge-keeper.log`. Руками `hidden` не снимать и не возвращать. 12.11.2026: сторож сутки не видел VecturaBook, хотя она в App Store с 11.11 — тот же адрес поиска Apple отдавал закэшированный «0»; теперь метка против кэша и три попытки на страну, каждый запуск — строка в журнал. Значок включён сторожем 12.11.2026 11:25 (коммит 8d502be). Ссылка `https://apps.apple.com/app/id6830076619`: на iPhone — переход в приложение App Store (`itms-appss://`), в браузере — карточка «VecturaBook App - App Store». Посетители сайта к Apple за
 проверкой не ходят. Клики считает `analytics.js` (`store_click`, `store: app_store`).
 
 Сторож витрины: раздел [4.2] — значок на трёх языках, ровно один, первым перед Google Play, не ниже 40 px, файл совпадает
@@ -107,7 +107,7 @@ sha256 = NAS): у каждой ссылки финальной карточки 
 кнопка «Download PDF / Скачать PDF / הורדת PDF» ведёт на `features/VecturaBook-<язык страницы>.pdf` (работает и без скрипта),
 рядом выбор остальных языков — рисует `features-pdf.js` (список кодов и названий там один, как у справки; при «Назад»
 выбор возвращается к языку страницы). Файлы собирает Клод Мак (`tools/help/features_pdf.py`), источник —
-`Y:\CargoLog\Marketing\<дата>-vozmozhnosti\` с `SHA256SUMS`; замена — скопировать 29 файлов в `features/` со сверкой sha256.
+`Y:\VecturaBook\Marketing\<дата>-vozmozhnosti\` с `SHA256SUMS`; замена — скопировать 29 файлов в `features/` со сверкой sha256.
 Клик считает `analytics.js` (`features_pdf`, `lang`). Сторож: раздел [4.3] (29 языков в скрипте, 29 файлов, кнопка на
 язык страницы, скрипт подключён один раз); укус 12.11.2026 (нет sv, ru→en, блок he с языком en) — три КРАСНЫХ.
 
@@ -158,7 +158,7 @@ sha256 = NAS): у каждой ссылки финальной карточки 
 в `stats/visits/daily/<дата>` отдаёт `403`, правила такой путь не покрывают.
 Пока правил нет, в админке вместо чисел стоят прочерки и оранжевая строка, а
 общий счёт идёт как шёл. Нужное правило — в
-`Y:\CargoLog\Scratch\2026-09-03-sait-blok-A\firestore-rules-daily.txt`.
+`Y:\VecturaBook\Scratch\2026-09-03-sait-blok-A\firestore-rules-daily.txt`.
 
 ---
 
@@ -198,6 +198,6 @@ Cookie-баннера нет и согласия сайт не спрашива�
 
 `version_history` en/ru/he: «VecturaBook 2.7.3 — 12 ноября 2026 · только iPhone, App Store» — первая версия для iPhone и iPad, возможности
 Android 2.7.2, промежуточная только для App Store (2.8.0 выйдет на обеих платформах одновременно), строка «App Store: https://apps.apple.com/app/id6830076619».
-Скрипт — `Y:\CargoLog\Scratch\2026-11-12-sait-2-7-3\zapis-2-7-3.py` (тот же способ, что 2.7.2). Сторож [11] её не требует: список
+Скрипт — `Y:\VecturaBook\Scratch\2026-11-12-sait-2-7-3\zapis-2-7-3.py` (тот же способ, что 2.7.2). Сторож [11] её не требует: список
 выпущенного у него — Android (`published_version_names.txt`). Адреса магазинов и своих сайтов в записях с 12.11.2026 нажимаемые
 (`signin.js` `linkStores`, после `escapeHtml`, только свои адреса).

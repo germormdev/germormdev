@@ -9,7 +9,7 @@
 # Посетители сайта к Apple за проверкой не ходят — проверяет только NAS.
 #
 # Ставится в /usr/local/sbin/appstore-badge-keeper.py, крон NAS под Gromoz, :23 каждый час;
-# журнал /volume1/Gromoz/CargoLogSite/appstore-badge-keeper.log. Откат: убрать строку из /etc/crontab.
+# журнал /volume1/Gromoz/VecturaSite/appstore-badge-keeper.log. Откат: убрать строку из /etc/crontab.
 # Подмена для проверки (K_*): K_FOUND=1 — «нашёл» без запроса, K_REPO — другой bare, K_STATE, K_LOG, K_NOTIFY.
 import json, os, subprocess, sys, tempfile, time, urllib.request
 
@@ -18,9 +18,9 @@ COUNTRIES = ("us", "il", "gb", "de", "ru")
 PAGES = ("index.html", "ru.html", "he.html")
 MARK_OFF, MARK_ON = "data-appstore-badge hidden", "data-appstore-badge"
 E = os.environ.get
-REPO = E("K_REPO", "/volume1/Gromoz/CargoLogSite/Git/CargoLogSite.git")
-STATE = E("K_STATE", "/volume1/Gromoz/CargoLogSite/.appstore-badge-keeper.done")
-LOG = E("K_LOG", "/volume1/Gromoz/CargoLogSite/appstore-badge-keeper.log")
+REPO = E("K_REPO", "/volume1/Gromoz/VecturaSite/Git/VecturaSite.git")
+STATE = E("K_STATE", "/volume1/Gromoz/VecturaSite/.appstore-badge-keeper.done")
+LOG = E("K_LOG", "/volume1/Gromoz/VecturaSite/appstore-badge-keeper.log")
 NOTIFY = E("K_NOTIFY", "/volume1/Gromoz/VecturaWeb/work/deploy/backup/notify.sh")
 
 
@@ -116,6 +116,6 @@ if __name__ == "__main__":
         if not os.path.exists(STATE + ".fail"):          # одно сообщение на отказ, повтор каждый час молча
             open(STATE + ".fail", "w").write(time.strftime("%Y-%m-%d %H:%M:%S\n"))
             tell("VecturaBook: сторож значка App Store не смог включить значок",
-                 "git отказал: %s\nПовторяет раз в час. Журнал: /volume1/Gromoz/CargoLogSite/appstore-badge-keeper.log"
+                 "git отказал: %s\nПовторяет раз в час. Журнал: /volume1/Gromoz/VecturaSite/appstore-badge-keeper.log"
                  % " ".join(e.cmd))
         sys.exit(1)

@@ -53,7 +53,7 @@ def version_key(v):
 
 def released_versions():
     """(версии по возрастанию, откуда взяты или None, если список не прочитан)."""
-    # Источник кода — NAS (04.10.2026). Первым — само хранилище CargoLog.git (master, всегда свежий): рабочий клон
+    # Источник кода — NAS (04.10.2026). Первым — само хранилище VecturaBook.git (master, всегда свежий): рабочий клон
     # CargoLog/work на NAS сам не обновлялся и 14.11.2026 стоял на 2.5.1 — список версий брался оттуда устаревшим
     # (теперь его подтягивает хук post-receive хранилища). Дальше клон NAS, мак (только .git), ПК. CARGOLOG_TREE перекрывает.
     # Место не прочиталось (нет git в PATH, git отказал) — берётся следующее, а не «список не прочитан».
@@ -64,8 +64,8 @@ def released_versions():
         except OSError:
             lines = None
     env_tree = os.environ.get("CARGOLOG_TREE")
-    trees = [env_tree] if env_tree else ["/volume1/Gromoz/CargoLog/Git/CargoLog.git", "/volume1/Gromoz/CargoLog/work",
-                                         os.path.expanduser("~/dev/bortovok"), "F:/Bortovok"]
+    trees = [env_tree] if env_tree else ["/volume1/Gromoz/VecturaBook/Git/VecturaBook.git", "/volume1/Gromoz/VecturaBook/work",
+                                         os.path.expanduser("~/dev/vecturabook"), "F:/VecturaBook"]
     for tree in ([] if path else [t for t in trees if os.path.isdir(t)]):
         path = os.path.join(tree, "published_version_names.txt")
         try:
@@ -73,7 +73,7 @@ def released_versions():
             break
         except OSError:
             pass
-        # 30.10.2026: клон мака ~/dev/bortovok — только .git (без рабочих файлов) — список читается из master самого git.
+        # 30.10.2026: клон мака ~/dev/vecturabook — только .git (без рабочих файлов) — список читается из master самого git.
         for ref in ("network/master", "origin/master", "master"):
             try:
                 out = subprocess.run(["git", "-C", tree, "show", ref + ":published_version_names.txt"],
