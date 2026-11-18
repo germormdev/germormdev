@@ -515,7 +515,7 @@ for p, lang in PROMO_LANG.items():
         bad.append("features-pdf.js подключён не один раз")
     say(not bad, "%s кнопка PDF %s%s" % (p, lang, ("  <- " + "; ".join(bad)) if bad else ""))
 
-print("\n[4.4] раздел «Автопарк» (2.8.2): один на странице, язык страницы, цены 15/12/10, без RuStore на иврите (18.11.2026)")
+print("\n[4.4] раздел «Автопарк» (2.8.2): один на странице, язык страницы, цены 15/12/10 и суммы за срок, почта support@, без RuStore на иврите (18.11.2026)")
 # Источник раздела — fleet_section.py; руками между метками fleet:begin/fleet:end не правят.
 for p, lang in PROMO_LANG.items():
     raw = RAW.get(p) or ""
@@ -527,12 +527,16 @@ for p, lang in PROMO_LANG.items():
         sec = m.group(0)
         if 'data-fleet="%s"' % lang not in sec:
             bad.append("язык раздела не %s" % lang)
-        cells = re.findall(r'<td class="[^"]*font-bold[^"]*" dir="ltr">(\d+) €</td>', sec)
+        cells = re.findall(r'<td class="[^"]*font-bold[^"]*" data-eur="(\d+)">', sec)
         if cells != ["15", "12", "10"]:
             bad.append("цена за машину %s, а нужно 15/12/10" % "/".join(cells))
+        # сумма за срок в скобках (German 18.11.2026): машина 72/120, пакеты 216/360, 360/600, 720/1200
+        totals = re.findall(r'data-eur-total="(\d+)"', sec)
+        if totals != ["72", "120", "216", "360", "360", "600", "720", "1200"]:
+            bad.append("суммы за срок %s" % "/".join(totals))
         if lang == "he" and "rustore" in sec.lower():
             bad.append("RuStore в ивритском тексте")
-        if "my.vecturabook.com" not in sec or "germormdev@gmail.com" not in sec:
+        if "my.vecturabook.com" not in sec or "support@vecturabook.com" not in sec:
             bad.append("нет программы онлайн или почты")
     say(not bad, "%s автопарк %s%s" % (p, lang, ("  <- " + "; ".join(bad)) if bad else ""))
 

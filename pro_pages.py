@@ -12,7 +12,7 @@ HEAD_SHARED = m.group(1)
 # emailjs на Pro не нужен
 HEAD_SHARED = re.sub(r'\s*<script src="https://cdn\.jsdelivr\.net/npm/@emailjs[^>]*></script>', '', HEAD_SHARED)
 
-MAIL = "germormdev@gmail.com"
+MAIL = "support@vecturabook.com"
 PAGES = {"en": "pro.html", "ru": "pro-ru.html", "he": "pro-he.html"}
 HOME = {"en": "index.html", "ru": "ru.html", "he": "he.html"}
 LOCALE = {"en": "en_US", "ru": "ru_RU", "he": "he_IL"}

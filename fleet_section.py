@@ -11,7 +11,7 @@ from pathlib import Path
 
 SITE = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
 PAGES = {"en": "index.html", "ru": "ru.html", "he": "he.html"}
-MAIL = "germormdev@gmail.com"          # FeedbackMail.ADDRESS программы — тот же адрес в fleet_billing_direct
+MAIL = "support@vecturabook.com"       # почта поддержки (German 18.11.2026): пересылка на облаке → почта German; та же в программе
 WEB = "my.vecturabook.com"
 EUR = {"1m": 15, "6m": 12, "1y": 10}   # € в месяц за машину — tools/billing/fleet_prices.py программы
 TIERS = [3, 5, 10]
@@ -41,11 +41,11 @@ T = {
     per_truck="Price per truck per month",
     periods={"1m": "1 month", "6m": "6 months", "1y": "1 year"},   # fleet_billing_period_*
     tier="Up to {n} trucks",                                  # fleet_billing_tier
-    month="All prices are in € per month.",
+    month="Prices are per month; in brackets — the total for the whole period. When paying for 6 months or a year, the whole sum is charged at once; the store shows the exact price in the local currency.",
+    total={"6m": "{v} for 6 months", "1y": "{v} for a year"},
     plan_h="Plan",
     more="More than 10 trucks — by arrangement: ",
-    pay="You can buy the fleet subscription in the version from Google Play or the App Store. "   # fleet_billing_no_store
-        "The store shows the price in the local currency.",
+    pay="You can buy the fleet subscription in the version from Google Play or the App Store.",   # fleet_billing_no_store
     shots_h="Screenshots",
 ),
 "ru": dict(
@@ -55,7 +55,7 @@ T = {
     owner_h="Владельцу автопарка",
     owner=[
         ("fa-building", "<strong>Завести автопарк</strong> можно прямо в программе: почта, код из письма, название автопарка."),
-        ("fa-key", "Водители добавляются в автопарк и получают коды (<strong>Получить код</strong>); им назначаются тягачи и прицепы."),
+        ("fa-key", "Водители добавляются в автопарк и получают коды (<strong>Получить код</strong>); им назначаются машины и прицепы."),
         ("fa-eye", "Смены, рейсы, ожидание, заправки и груз каждого водителя видны на телефоне и в программе онлайн "
                    "<a href=\"https://" + WEB + "\" target=\"_blank\" rel=\"noopener\" class=\"text-orange-600 hover:underline\">" + WEB + "</a>."),
     ],
@@ -69,14 +69,14 @@ T = {
     ],
     price_h="Подписка на автопарк",
     trial="30 дней бесплатно для каждого нового автопарка.",
-    per_truck="Цена за тягач в месяц",
+    per_truck="Цена за машину в месяц",
     periods={"1m": "1 месяц", "6m": "6 месяцев", "1y": "1 год"},
-    tier="До {n} тягачей",
-    month="Все цены — в € за месяц.",
+    tier="До {n} машин",
+    month="Цены — за месяц, в скобках — сумма за весь срок. При оплате за полгода или год сумма списывается сразу; точную цену в местной валюте показывает магазин.",
+    total={"6m": "{v} за полгода", "1y": "{v} за год"},
     plan_h="Пакет",
-    more="Более 10 тягачей — по договорённости: ",
-    pay="Оплатить автопарк можно в версии из Google Play или App Store. "
-        "Цену в местной валюте показывает магазин.",
+    more="Более 10 машин — по договорённости: ",
+    pay="Оплатить автопарк можно в версии из Google Play или App Store.",
     shots_h="Снимки экранов",
 ),
 "he": dict(
@@ -86,7 +86,7 @@ T = {
     owner_h="לבעלים של צי הרכב",
     owner=[
         ("fa-building", "<strong>פתח צי רכב</strong> — ישירות באפליקציה: דוא״ל, הקוד מהמייל, שם צי הרכב."),
-        ("fa-key", "מוסיפים נהגים ונותנים לכל אחד קוד (<strong>קבל קוד</strong>); משייכים להם ראשי גרר ונגררים."),
+        ("fa-key", "מוסיפים נהגים ונותנים לכל אחד קוד (<strong>קבל קוד</strong>); משייכים להם משאיות ונגררים."),
         ("fa-eye", "המשמרות, הנסיעות, ההמתנה, התדלוקים והמשא של כל נהג — בטלפון ובתוכנית באינטרנט "
                    "<a href=\"https://" + WEB + "\" target=\"_blank\" rel=\"noopener\" class=\"text-orange-600 hover:underline\" dir=\"ltr\">" + WEB + "</a>."),
     ],
@@ -100,14 +100,14 @@ T = {
     ],
     price_h="מנוי לצי רכב",
     trial="30 ימים חינם לכל צי רכב חדש.",
-    per_truck="מחיר לראש גרר לחודש",
+    per_truck="מחיר למשאית לחודש",
     periods={"1m": "חודש אחד", "6m": "6 חודשים", "1y": "שנה אחת"},
-    tier="עד {n} ראשי גרר",
-    month="כל המחירים ב-€ לחודש.",
+    tier="עד {n} משאיות",
+    month="המחירים לחודש; בסוגריים — הסכום לכל התקופה. בתשלום לחצי שנה או לשנה הסכום כולו נגבה מיד; את המחיר המדויק במטבע המקומי מציגה החנות.",
+    total={"6m": "{v} לחצי שנה", "1y": "{v} לשנה"},
     plan_h="חבילה",
-    more="יותר מ-10 ראשי גרר — בהסכמה: ",
-    pay="אפשר לקנות מנוי לצי רכב בגרסה מ-Google Play או מ-App Store. "
-        "את המחיר במטבע המקומי מציגה החנות.",
+    more="יותר מ-10 משאיות — בהסכמה: ",
+    pay="אפשר לקנות מנוי לצי רכב בגרסה מ-Google Play או מ-App Store.",
     shots_h="צילומי מסך",
 ),
 }
@@ -130,13 +130,26 @@ def shots(lang, t):
             '            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 mb-10 items-start" data-fleet-shots="%s">\n%s\n            </div>\n') % (t["shots_h"], lang, imgs)
 
 
+MONTHS = {"1m": 1, "6m": 6, "1y": 12}
+
+
+def cell(t, period, per_month, cls):
+    """Цена в месяц; у полугода и года — сумма за весь срок в скобках (German 18.11.2026)."""
+    out = '<td class="px-1.5 md:px-3 py-2 align-top%s" data-eur="%d"><bdi dir="ltr">%d €</bdi>' % (cls, per_month, per_month)
+    if period in t["total"]:
+        v = '<bdi dir="ltr">%d €</bdi>' % (per_month * MONTHS[period])
+        out += '<br><span class="text-xs font-normal text-gray-500" data-eur-total="%d">(%s)</span>' % (
+            per_month * MONTHS[period], t["total"][period].format(v=v))
+    return out + '</td>'
+
+
 def section(lang):
     t = T[lang]
     head_row = "".join('<th class="px-1.5 md:px-3 py-2 font-semibold text-start">%s</th>' % t["periods"][p] for p in EUR)
-    per_row = "".join('<td class="px-1.5 md:px-3 py-2 font-bold text-gray-900" dir="ltr">%d €</td>' % EUR[p] for p in EUR)
+    per_row = "".join(cell(t, p, EUR[p], ' font-bold text-gray-900') for p in EUR)
     rows = "\n".join(
-        '                        <tr class="border-t border-gray-200"><td class="px-1.5 md:px-3 py-2">%s</td>%s</tr>' % (
-            t["tier"].format(n=n), "".join('<td class="px-1.5 md:px-3 py-2" dir="ltr">%d €</td>' % (n * EUR[p]) for p in EUR))
+        '                        <tr class="border-t border-gray-200"><td class="px-1.5 md:px-3 py-2 align-top">%s</td>%s</tr>' % (
+            t["tier"].format(n=n), "".join(cell(t, p, n * EUR[p], '') for p in EUR))
         for n in TIERS)
     return f'''<!-- fleet:begin — раздел «Автопарк» (German 18.11.2026, 2.8.2). Не править руками: fleet_section.py -->
     <section id="fleet" data-fleet="{lang}" class="container mx-auto px-6 mb-14 max-w-4xl">
@@ -164,7 +177,7 @@ def section(lang):
                     <table class="w-full text-start text-gray-700 text-xs sm:text-sm md:text-base">
                         <thead><tr class="text-gray-900"><th class="px-1.5 md:px-3 py-2 font-semibold text-start">{t["plan_h"]}</th>{head_row}</tr></thead>
                         <tbody>
-                        <tr class="border-t border-gray-200 bg-white/60"><td class="px-1.5 md:px-3 py-2 font-semibold">{t["per_truck"]}</td>{per_row}</tr>
+                        <tr class="border-t border-gray-200 bg-white/60"><td class="px-1.5 md:px-3 py-2 font-semibold align-top">{t["per_truck"]}</td>{per_row}</tr>
 {rows}
                         </tbody>
                     </table>
