@@ -351,6 +351,52 @@
 
     </header>
 
+    <!-- fleet:begin — раздел «Автопарк» (German 18.11.2026, 2.8.2). Не править руками: fleet_section.py -->
+    <section id="fleet" data-fleet="en" class="container mx-auto px-6 mb-14 max-w-4xl">
+        <div class="bg-white border border-gray-200 rounded-2xl p-4 md:p-8 shadow-sm">
+            <h2 class="text-3xl font-bold text-gray-900 mb-4 pb-2 border-b-2 border-orange-500 inline-block"><i class="fa-solid fa-truck-ramp-box text-orange-500" aria-hidden="true"></i> Fleet</h2>
+            <p class="text-lg text-gray-700 mb-8">For drivers, VecturaBook is free — journal, trips, refuels, PDF reports — as it has always been. New in version 2.8.2: a fleet for the owner of a small company.</p>
+            <div class="grid md:grid-cols-2 gap-8 mb-10">
+                <div>
+                <h3 class="text-xl font-bold text-gray-900 mb-4">For the fleet owner</h3>
+                <ul class="space-y-3 text-gray-700">
+                    <li class="flex items-start gap-3"><i class="fa-solid fa-building text-orange-500 mt-1.5 w-5 text-center shrink-0" aria-hidden="true"></i><span><strong>Create a fleet</strong> right in the app: email, the code from the email, the fleet name.</span></li>
+                    <li class="flex items-start gap-3"><i class="fa-solid fa-key text-orange-500 mt-1.5 w-5 text-center shrink-0" aria-hidden="true"></i><span>Add drivers and give each one a code (<strong>Get code</strong>); assign trucks and trailers.</span></li>
+                    <li class="flex items-start gap-3"><i class="fa-solid fa-eye text-orange-500 mt-1.5 w-5 text-center shrink-0" aria-hidden="true"></i><span>See every driver's shifts, trips, waiting, refuels and cargo — on the phone and in the online program <a href="https://my.vecturabook.com" target="_blank" rel="noopener" class="text-orange-600 hover:underline">my.vecturabook.com</a>.</span></li>
+                </ul>
+                </div>
+                <div>
+                <h3 class="text-xl font-bold text-gray-900 mb-4">For the driver</h3>
+                <ul class="space-y-3 text-gray-700">
+                    <li class="flex items-start gap-3"><i class="fa-solid fa-right-to-bracket text-orange-500 mt-1.5 w-5 text-center shrink-0" aria-hidden="true"></i><span>The driver enters the code from the fleet in the app — <strong>Join the fleet</strong>.</span></li>
+                    <li class="flex items-start gap-3"><i class="fa-solid fa-book text-orange-500 mt-1.5 w-5 text-center shrink-0" aria-hidden="true"></i><span><strong>My journal</strong> and the fleet journal are kept apart; switching between them takes one tap.</span></li>
+                    <li class="flex items-start gap-3"><i class="fa-solid fa-box-archive text-orange-500 mt-1.5 w-5 text-center shrink-0" aria-hidden="true"></i><span>A driver who leaves the fleet keeps their own history: My journal does not change, and the fleet journal stays on the phone for viewing and PDF reports.</span></li>
+                    <li class="flex items-start gap-3"><i class="fa-solid fa-hand-holding-heart text-orange-500 mt-1.5 w-5 text-center shrink-0" aria-hidden="true"></i><span><strong>The driver never pays.</strong></span></li>
+                </ul>
+                </div>
+            </div>
+            <div class="bg-orange-50 border border-orange-200 rounded-2xl p-3 md:p-6">
+                <h3 class="text-xl font-bold text-gray-900 mb-2">Fleet subscription</h3>
+                <p class="text-gray-800 font-semibold mb-4">30 days free for every new fleet.</p>
+                <div class="overflow-x-auto mb-4">
+                    <table class="w-full text-start text-gray-700 text-xs sm:text-sm md:text-base">
+                        <thead><tr class="text-gray-900"><th class="px-1.5 md:px-3 py-2 font-semibold text-start">Plan</th><th class="px-1.5 md:px-3 py-2 font-semibold text-start">1 month</th><th class="px-1.5 md:px-3 py-2 font-semibold text-start">6 months</th><th class="px-1.5 md:px-3 py-2 font-semibold text-start">1 year</th></tr></thead>
+                        <tbody>
+                        <tr class="border-t border-gray-200 bg-white/60"><td class="px-1.5 md:px-3 py-2 font-semibold">Price per truck per month</td><td class="px-1.5 md:px-3 py-2 font-bold text-gray-900" dir="ltr">15 €</td><td class="px-1.5 md:px-3 py-2 font-bold text-gray-900" dir="ltr">12 €</td><td class="px-1.5 md:px-3 py-2 font-bold text-gray-900" dir="ltr">10 €</td></tr>
+                        <tr class="border-t border-gray-200"><td class="px-1.5 md:px-3 py-2">Up to 3 trucks</td><td class="px-1.5 md:px-3 py-2" dir="ltr">45 €</td><td class="px-1.5 md:px-3 py-2" dir="ltr">36 €</td><td class="px-1.5 md:px-3 py-2" dir="ltr">30 €</td></tr>
+                        <tr class="border-t border-gray-200"><td class="px-1.5 md:px-3 py-2">Up to 5 trucks</td><td class="px-1.5 md:px-3 py-2" dir="ltr">75 €</td><td class="px-1.5 md:px-3 py-2" dir="ltr">60 €</td><td class="px-1.5 md:px-3 py-2" dir="ltr">50 €</td></tr>
+                        <tr class="border-t border-gray-200"><td class="px-1.5 md:px-3 py-2">Up to 10 trucks</td><td class="px-1.5 md:px-3 py-2" dir="ltr">150 €</td><td class="px-1.5 md:px-3 py-2" dir="ltr">120 €</td><td class="px-1.5 md:px-3 py-2" dir="ltr">100 €</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="text-gray-600 text-sm mb-2">All prices are in € per month.</p>
+                <p class="text-gray-700 mb-2">More than 10 trucks — by arrangement: <a href="mailto:germormdev@gmail.com?subject=VecturaBook%20Fleet" class="text-orange-600 hover:underline" dir="ltr">germormdev@gmail.com</a></p>
+                <p class="text-gray-700">You can buy the fleet subscription in the version from Google Play or the App Store. The store shows the price in the local currency.</p>
+            </div>
+        </div>
+    </section>
+    <!-- fleet:end -->
+
     <!-- VecturaBook Pro (решение German 04.11.2026): заметная ссылка на главной, не в подвале. Страница — pro_pages.py. -->
     <section class="container mx-auto px-6 mb-14 max-w-3xl">
         <a href="pro.html" class="block bg-gray-900 text-white rounded-2xl p-6 md:p-8 shadow-lg hover:shadow-xl transition">

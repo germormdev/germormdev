@@ -515,6 +515,27 @@ for p, lang in PROMO_LANG.items():
         bad.append("features-pdf.js подключён не один раз")
     say(not bad, "%s кнопка PDF %s%s" % (p, lang, ("  <- " + "; ".join(bad)) if bad else ""))
 
+print("\n[4.4] раздел «Автопарк» (2.8.2): один на странице, язык страницы, цены 15/12/10, без RuStore на иврите (18.11.2026)")
+# Источник раздела — fleet_section.py; руками между метками fleet:begin/fleet:end не правят.
+for p, lang in PROMO_LANG.items():
+    raw = RAW.get(p) or ""
+    m = re.search(r"<!-- fleet:begin.*?<!-- fleet:end -->", raw, re.S)
+    bad = []
+    if raw.count("data-fleet=") != 1 or not m:
+        bad.append("нет раздела или не один")
+    else:
+        sec = m.group(0)
+        if 'data-fleet="%s"' % lang not in sec:
+            bad.append("язык раздела не %s" % lang)
+        cells = re.findall(r'<td class="[^"]*font-bold[^"]*" dir="ltr">(\d+) €</td>', sec)
+        if cells != ["15", "12", "10"]:
+            bad.append("цена за машину %s, а нужно 15/12/10" % "/".join(cells))
+        if lang == "he" and "rustore" in sec.lower():
+            bad.append("RuStore в ивритском тексте")
+        if "my.vecturabook.com" not in sec or "germormdev@gmail.com" not in sec:
+            bad.append("нет программы онлайн или почты")
+    say(not bad, "%s автопарк %s%s" % (p, lang, ("  <- " + "; ".join(bad)) if bad else ""))
+
 print("\n[5] нет обещаний, что данные или местоположение не уходят")
 for p in PAGES:
     d = docs.get(p)

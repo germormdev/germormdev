@@ -101,6 +101,19 @@ sha256 = NAS): у каждой ссылки финальной карточки 
 
 ---
 
+## Раздел «Автопарк» на главной (задание German 18.11.2026, выходит с 2.8.2)
+
+На `index.html`, `ru.html`, `he.html` — `<section id="fleet" data-fleet="<язык>">` сразу под первым экраном, перед блоком
+VecturaBook Pro. Источник текста трёх языков — `fleet_section.py`: правка там, потом `python3 fleet_section.py .`; между метками
+`<!-- fleet:begin -->` и `<!-- fleet:end -->` руками не правят. Слова — строки программы (`fleet_*`, `journal_own`, `fleet_billing_*`;
+common.md §3а), цены — `tools/billing/fleet_prices.py` программы (15/12/10 € в месяц за машину; пакеты 3/5/10). Правила текста German:
+EN основной, RU безлично, `my.vecturabook.com` — «программа онлайн», в иврите RuStore не упоминать, без обещаний.
+Снимки экранов: файлы `fleet/<язык>-<N>.jpg` → `python3 fleet_section.py .` сам ставит блок снимков (нет файлов — нет блока).
+Сторож: раздел [4.4] (один раздел, язык страницы, цена 15/12/10, нет RuStore на иврите, есть программа онлайн и почта);
+укус 18.11.2026 (язык ru на en, 13 € в ru, RuStore в he) — три КРАСНЫХ.
+
+---
+
 ## «Возможности VecturaBook» — PDF на 29 языках (задание German 12.11.2026)
 
 Под «What VecturaBook does» / «Что умеет VecturaBook» на `index.html`, `ru.html`, `he.html` — блок `data-features-pdf="<язык>"`:

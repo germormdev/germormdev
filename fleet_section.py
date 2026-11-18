@@ -1,0 +1,195 @@
+#!/usr/bin/env python3
+"""Раздел «Автопарк» на главных страницах (index.html, ru.html, he.html) — один источник текста трёх языков
+(задание German 18.11.2026, выходит с 2.8.2). Правка текста — здесь, потом `python3 fleet_section.py .`.
+
+Раздел ставится между метками <!-- fleet:begin --> и <!-- fleet:end --> (первый запуск ставит их перед блоком
+VecturaBook Pro). Слова программы — строки app/src/main/res/values[-ru|-iw]/strings.xml (common.md §3а), ключи
+названы рядом. Снимки экранов: файлы fleet/<язык>-<N>.jpg (N — порядок); нет файлов языка — блока снимков нет.
+"""
+import html, re, sys
+from pathlib import Path
+
+SITE = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
+PAGES = {"en": "index.html", "ru": "ru.html", "he": "he.html"}
+MAIL = "germormdev@gmail.com"          # FeedbackMail.ADDRESS программы — тот же адрес в fleet_billing_direct
+WEB = "my.vecturabook.com"
+EUR = {"1m": 15, "6m": 12, "1y": 10}   # € в месяц за машину — tools/billing/fleet_prices.py программы
+TIERS = [3, 5, 10]
+
+T = {
+"en": dict(
+    title="Fleet",                                            # fleet_title
+    lead="For drivers, VecturaBook is free — journal, trips, refuels, PDF reports — as it has always been. "
+         "New in version 2.8.2: a fleet for the owner of a small company.",
+    owner_h="For the fleet owner",
+    owner=[
+        ("fa-building", "<strong>Create a fleet</strong> right in the app: email, the code from the email, the fleet name."),  # fleet_create
+        ("fa-key", "Add drivers and give each one a code (<strong>Get code</strong>); assign trucks and trailers."),  # fleet_add_driver, fleet_get_code
+        ("fa-eye", "See every driver's shifts, trips, waiting, refuels and cargo — on the phone and in the online program "
+                   "<a href=\"https://" + WEB + "\" target=\"_blank\" rel=\"noopener\" class=\"text-orange-600 hover:underline\">" + WEB + "</a>."),
+    ],
+    driver_h="For the driver",
+    driver=[
+        ("fa-right-to-bracket", "The driver enters the code from the fleet in the app — <strong>Join the fleet</strong>."),  # fleet_join_button
+        ("fa-book", "<strong>My journal</strong> and the fleet journal are kept apart; switching between them takes one tap."),  # journal_own
+        ("fa-box-archive", "A driver who leaves the fleet keeps their own history: My journal does not change, "
+                           "and the fleet journal stays on the phone for viewing and PDF reports."),  # fleet_leave_confirm
+        ("fa-hand-holding-heart", "<strong>The driver never pays.</strong>"),
+    ],
+    price_h="Fleet subscription",                             # fleet_billing_title
+    trial="30 days free for every new fleet.",
+    per_truck="Price per truck per month",
+    periods={"1m": "1 month", "6m": "6 months", "1y": "1 year"},   # fleet_billing_period_*
+    tier="Up to {n} trucks",                                  # fleet_billing_tier
+    month="All prices are in € per month.",
+    plan_h="Plan",
+    more="More than 10 trucks — by arrangement: ",
+    pay="You can buy the fleet subscription in the version from Google Play or the App Store. "   # fleet_billing_no_store
+        "The store shows the price in the local currency.",
+    shots_h="Screenshots",
+),
+"ru": dict(
+    title="Автопарк",
+    lead="Для водителя VecturaBook бесплатна — журнал, рейсы, заправки, отчёты PDF, как и была. "
+         "Новое в версии 2.8.2 — автопарк для владельца небольшой фирмы.",
+    owner_h="Владельцу автопарка",
+    owner=[
+        ("fa-building", "<strong>Завести автопарк</strong> можно прямо в программе: почта, код из письма, название автопарка."),
+        ("fa-key", "Водители добавляются в автопарк и получают коды (<strong>Получить код</strong>); им назначаются тягачи и прицепы."),
+        ("fa-eye", "Смены, рейсы, ожидание, заправки и груз каждого водителя видны на телефоне и в программе онлайн "
+                   "<a href=\"https://" + WEB + "\" target=\"_blank\" rel=\"noopener\" class=\"text-orange-600 hover:underline\">" + WEB + "</a>."),
+    ],
+    driver_h="Водителю",
+    driver=[
+        ("fa-right-to-bracket", "Код от автопарка вводится в программе — <strong>Войти в автопарк</strong>."),
+        ("fa-book", "<strong>Мой журнал</strong> и журнал автопарка ведутся раздельно, переключение — одним касанием."),
+        ("fa-box-archive", "Водитель, покинувший автопарк, сохраняет свою историю: Мой журнал не меняется, "
+                           "а журнал автопарка остаётся на телефоне для просмотра и отчётов PDF."),
+        ("fa-hand-holding-heart", "<strong>Водитель никогда не платит.</strong>"),
+    ],
+    price_h="Подписка на автопарк",
+    trial="30 дней бесплатно для каждого нового автопарка.",
+    per_truck="Цена за тягач в месяц",
+    periods={"1m": "1 месяц", "6m": "6 месяцев", "1y": "1 год"},
+    tier="До {n} тягачей",
+    month="Все цены — в € за месяц.",
+    plan_h="Пакет",
+    more="Более 10 тягачей — по договорённости: ",
+    pay="Оплатить автопарк можно в версии из Google Play или App Store. "
+        "Цену в местной валюте показывает магазин.",
+    shots_h="Снимки экранов",
+),
+"he": dict(
+    title="צי רכב",
+    lead="לנהג VecturaBook חינמית — יומן, נסיעות, תדלוקים, דוחות PDF — כמו תמיד. "
+         "חדש בגרסה 2.8.2: צי רכב לבעלים של חברה קטנה.",
+    owner_h="לבעלים של צי הרכב",
+    owner=[
+        ("fa-building", "<strong>פתח צי רכב</strong> — ישירות באפליקציה: דוא״ל, הקוד מהמייל, שם צי הרכב."),
+        ("fa-key", "מוסיפים נהגים ונותנים לכל אחד קוד (<strong>קבל קוד</strong>); משייכים להם ראשי גרר ונגררים."),
+        ("fa-eye", "המשמרות, הנסיעות, ההמתנה, התדלוקים והמשא של כל נהג — בטלפון ובתוכנית באינטרנט "
+                   "<a href=\"https://" + WEB + "\" target=\"_blank\" rel=\"noopener\" class=\"text-orange-600 hover:underline\" dir=\"ltr\">" + WEB + "</a>."),
+    ],
+    driver_h="לנהג",
+    driver=[
+        ("fa-right-to-bracket", "את הקוד מצי הרכב מזינים באפליקציה — <strong>הצטרף לצי הרכב</strong>."),
+        ("fa-book", "<strong>היומן שלי</strong> ויומן צי הרכב נפרדים; המעבר ביניהם — בנגיעה אחת."),
+        ("fa-box-archive", "נהג שעזב את צי הרכב שומר את ההיסטוריה שלו: היומן שלי לא משתנה, "
+                           "ויומן צי הרכב נשאר בטלפון לצפייה ולדוחות PDF."),
+        ("fa-hand-holding-heart", "<strong>הנהג אף פעם לא משלם.</strong>"),
+    ],
+    price_h="מנוי לצי רכב",
+    trial="30 ימים חינם לכל צי רכב חדש.",
+    per_truck="מחיר לראש גרר לחודש",
+    periods={"1m": "חודש אחד", "6m": "6 חודשים", "1y": "שנה אחת"},
+    tier="עד {n} ראשי גרר",
+    month="כל המחירים ב-€ לחודש.",
+    plan_h="חבילה",
+    more="יותר מ-10 ראשי גרר — בהסכמה: ",
+    pay="אפשר לקנות מנוי לצי רכב בגרסה מ-Google Play או מ-App Store. "
+        "את המחיר במטבע המקומי מציגה החנות.",
+    shots_h="צילומי מסך",
+),
+}
+
+
+def li(items):
+    return "\n".join(
+        '                    <li class="flex items-start gap-3"><i class="fa-solid %s text-orange-500 mt-1.5 w-5 text-center shrink-0" aria-hidden="true"></i><span>%s</span></li>' % (ic, tx)
+        for ic, tx in items)
+
+
+def shots(lang, t):
+    files = sorted(SITE.glob("fleet/%s-*.jpg" % lang), key=lambda p: int(re.sub(r"\D", "", p.stem.split("-", 1)[1]) or 0))
+    if not files:
+        return ""
+    imgs = "\n".join(
+        '                <img src="fleet/%s" alt="%s" loading="lazy" class="w-full h-auto rounded-xl border border-gray-200 shadow-sm">' % (p.name, html.escape(t["title"]))
+        for p in files)
+    return ('            <h3 class="text-xl font-bold text-gray-900 mb-4">%s</h3>\n'
+            '            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 mb-10 items-start" data-fleet-shots="%s">\n%s\n            </div>\n') % (t["shots_h"], lang, imgs)
+
+
+def section(lang):
+    t = T[lang]
+    head_row = "".join('<th class="px-1.5 md:px-3 py-2 font-semibold text-start">%s</th>' % t["periods"][p] for p in EUR)
+    per_row = "".join('<td class="px-1.5 md:px-3 py-2 font-bold text-gray-900" dir="ltr">%d €</td>' % EUR[p] for p in EUR)
+    rows = "\n".join(
+        '                        <tr class="border-t border-gray-200"><td class="px-1.5 md:px-3 py-2">%s</td>%s</tr>' % (
+            t["tier"].format(n=n), "".join('<td class="px-1.5 md:px-3 py-2" dir="ltr">%d €</td>' % (n * EUR[p]) for p in EUR))
+        for n in TIERS)
+    return f'''<!-- fleet:begin — раздел «Автопарк» (German 18.11.2026, 2.8.2). Не править руками: fleet_section.py -->
+    <section id="fleet" data-fleet="{lang}" class="container mx-auto px-6 mb-14 max-w-4xl">
+        <div class="bg-white border border-gray-200 rounded-2xl p-4 md:p-8 shadow-sm">
+            <h2 class="text-3xl font-bold text-gray-900 mb-4 pb-2 border-b-2 border-orange-500 inline-block"><i class="fa-solid fa-truck-ramp-box text-orange-500" aria-hidden="true"></i> {t["title"]}</h2>
+            <p class="text-lg text-gray-700 mb-8">{t["lead"]}</p>
+            <div class="grid md:grid-cols-2 gap-8 mb-10">
+                <div>
+                <h3 class="text-xl font-bold text-gray-900 mb-4">{t["owner_h"]}</h3>
+                <ul class="space-y-3 text-gray-700">
+{li(t["owner"])}
+                </ul>
+                </div>
+                <div>
+                <h3 class="text-xl font-bold text-gray-900 mb-4">{t["driver_h"]}</h3>
+                <ul class="space-y-3 text-gray-700">
+{li(t["driver"])}
+                </ul>
+                </div>
+            </div>
+{shots(lang, t)}            <div class="bg-orange-50 border border-orange-200 rounded-2xl p-3 md:p-6">
+                <h3 class="text-xl font-bold text-gray-900 mb-2">{t["price_h"]}</h3>
+                <p class="text-gray-800 font-semibold mb-4">{t["trial"]}</p>
+                <div class="overflow-x-auto mb-4">
+                    <table class="w-full text-start text-gray-700 text-xs sm:text-sm md:text-base">
+                        <thead><tr class="text-gray-900"><th class="px-1.5 md:px-3 py-2 font-semibold text-start">{t["plan_h"]}</th>{head_row}</tr></thead>
+                        <tbody>
+                        <tr class="border-t border-gray-200 bg-white/60"><td class="px-1.5 md:px-3 py-2 font-semibold">{t["per_truck"]}</td>{per_row}</tr>
+{rows}
+                        </tbody>
+                    </table>
+                </div>
+                <p class="text-gray-600 text-sm mb-2">{t["month"]}</p>
+                <p class="text-gray-700 mb-2">{t["more"]}<a href="mailto:{MAIL}?subject=VecturaBook%20{html.escape(t["title"])}" class="text-orange-600 hover:underline" dir="ltr">{MAIL}</a></p>
+                <p class="text-gray-700">{t["pay"]}</p>
+            </div>
+        </div>
+    </section>
+    <!-- fleet:end -->'''
+
+
+ANCHOR = "<!-- VecturaBook Pro (решение German 04.11.2026)"
+for lang, name in PAGES.items():
+    p = SITE / name
+    s = p.read_text(encoding="utf-8")
+    new = section(lang)
+    if "<!-- fleet:begin" in s:
+        s2 = re.sub(r"<!-- fleet:begin.*?<!-- fleet:end -->", lambda _: new, s, count=1, flags=re.S)
+    else:
+        i = s.index(ANCHOR)
+        s2 = s[:i] + new + "\n\n    " + s[i:]
+    if s2 != s:
+        p.write_text(s2, encoding="utf-8")
+        print("обновлён", name)
+    else:
+        print("без изменений", name)
