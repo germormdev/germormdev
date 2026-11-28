@@ -63,8 +63,14 @@ def copy_site():
     site = tempfile.mkdtemp(prefix="bite-site-pages-")
     for name in PAGES:
         shutil.copy2(os.path.join(HERE, name), site)
-    # Ролики тяжёлые — копия ссылается на папку дерева, а не тащит её.
-    os.symlink(os.path.join(HERE, "video"), os.path.join(site, "video"))
+    # Страницы и скрипты, которые сторож читает сверх PAGES (Pro, features-pdf.js), — копией: укус их правит.
+    for name in os.listdir(HERE):
+        if name.endswith((".html", ".js")) and not os.path.exists(os.path.join(site, name)):
+            shutil.copy2(os.path.join(HERE, name), site)
+    # Ролики, значки, PDF и кадры тяжёлые — копия ссылается на папки дерева, а не тащит их.
+    for folder in ("video", "badges", "features", "pro"):
+        if os.path.isdir(os.path.join(HERE, folder)):
+            os.symlink(os.path.join(HERE, folder), os.path.join(site, folder))
     return site
 
 
@@ -228,6 +234,18 @@ def main():
          'video.src = "video/promo-" + page + (video.canPlayType("video/quicktime") ? ".mov" : ".mp4");')
     judge("T. promo.js ищет MOV", *run_check(site_t, live, released), "ищет MOV")
     shutil.rmtree(site_t, ignore_errors=True)
+
+    # U. на русской странице вернулось «iPhone — скоро» (iPhone в App Store с 14.11.2026)
+    site_u = copy_site()
+    edit(site_u, "ru.html", "<li>Версия для iPhone в App Store</li>", "<li>Версия для iPhone — скоро</li>")
+    judge("U. «iPhone — скоро» на ru.html", *run_check(site_u, live, released), "вернулось iPhone «скоро»")
+    shutil.rmtree(site_u, ignore_errors=True)
+
+    # V. на иврите значок App Store снова скрыт
+    site_v = copy_site()
+    edit(site_v, "he.html", "<a data-appstore-badge href", "<a data-appstore-badge hidden href")
+    judge("V. скрытый значок App Store на he.html", *run_check(site_v, live, released), "значок App Store скрыт")
+    shutil.rmtree(site_v, ignore_errors=True)
 
     # H. список выпущенного не прочитан
     judge("H. список выпущенного недоступен", *run_check(site, live, os.path.join(work, "нет-такого.txt")),

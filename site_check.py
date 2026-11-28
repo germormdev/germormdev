@@ -587,6 +587,22 @@ for p, lang in GUIDE_PAGES.items():
         bad_live = [w for w, okk in zip(("страница справки не живая", "PDF не живой"), alive[lang]) if not okk]
     say(not bad and not bad_live, "%s руководство %s%s" % (p, lang, ("  <- " + "; ".join(bad + bad_live)) if bad or bad_live else ""))
 
+print("\n[4.6] iPhone вышел (App Store 2.8.1, 14.11.2026): ни «iPhone скоро», ни скрытого значка App Store; в «Дорожной карте» App Store среди готового (German 28.11.2026)")
+IPHONE_SOON = re.compile(r"iPhone[^<]{0,40}(coming soon|скоро|בקרוב)", re.I)
+for p, lang in PROMO_LANG.items():
+    raw = RAW.get(p) or ""
+    bad = []
+    if IPHONE_SOON.search(raw):
+        bad.append("вернулось iPhone «скоро»")
+    if "data-appstore-badge hidden" in raw:
+        bad.append("значок App Store скрыт")
+    road = raw[raw.find('id="roadmap"'):][:6000] if 'id="roadmap"' in raw else ""
+    if "App Store</li>" not in road:
+        bad.append("в «Дорожной карте» нет строки про App Store")
+    if "fa-flask" in road:
+        bad.append("в «Дорожной карте» вернулась колонка «в тестировании»")
+    say(not bad, "%s iPhone %s%s" % (p, lang, ("  <- " + "; ".join(bad)) if bad else ": App Store, без «скоро»"))
+
 print("\n[5] нет обещаний, что данные или местоположение не уходят")
 for p in PAGES:
     d = docs.get(p)
