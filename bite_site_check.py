@@ -279,13 +279,24 @@ def main():
     bite_y("Y2. встроенный <script> на ru.html", "ru.html", '<script src="home.js"></script>',
            "<script>var x = 1;</script>", "встроенный <script>")
     bite_y("Y3. Font Awesome без SRI на he.html", "he.html", r' integrity="sha512-[^"]+"', "",
-           "чужой стиль без SRI", regex=True)
+           "SRI не тот", regex=True)
     bite_y("Y4. onclick= в versions.html", "versions.html", 'data-locale="ru"',
            'onclick="switchLocale(\'ru\', this)"', "обработчик on…= в разметке")
     bite_y("Y5. класс без правила (tailwind.css не пересобран) на pro.html", "pro.html", 'class="',
            'class="bg-orange-950 ', "нет правила для класса bg-orange-950")
     bite_y("Y6. политика CSP пропала с pro-ru.html", "pro-ru.html",
            r'[ \t]*<meta http-equiv="Content-Security-Policy"[^>]*>\n', "", "политика CSP не та или не одна", regex=True)
+    # Y7-Y11 — по находкам проверки 28.11.2026 (сторож был зелёным при этих дефектах).
+    bite_y("Y7. класс-обрубок bg-gray-9 (правило есть только у bg-gray-900) на pro.html", "pro.html", 'class="',
+           'class="bg-gray-9 ', "нет правила для класса bg-gray-9")
+    bite_y("Y8. испорченный SRI Font Awesome на ru.html", "ru.html", 'integrity="sha512-i', 'integrity="sha512-X',
+           "SRI не тот")
+    bite_y("Y9. onclick в одинарных кавычках на index.html", "index.html", '<script src="home.js"></script>',
+           "<script src=\"home.js\"></script><a onclick='x()'>x</a>", "обработчик on…= в разметке")
+    bite_y("Y10. ссылка javascript: на he.html", "he.html", '<script src="home.js"></script>',
+           '<script src="home.js"></script><a href="javascript:void(0)">x</a>', "адрес javascript:")
+    bite_y("Y11. signin.js тянет Firebase другой версии — политика не пускает", "signin.js",
+           "firebasejs/10.13.0/firebase-auth.js", "firebasejs/10.14.0/firebase-auth.js", "политика не пускает скрипт")
 
     # H. список выпущенного не прочитан
     judge("H. список выпущенного недоступен", *run_check(site, live, os.path.join(work, "нет-такого.txt")),

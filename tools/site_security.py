@@ -29,7 +29,8 @@ CSP = "; ".join([
     "connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com"
     " https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com"
     " https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com",
-    "frame-src https://www.youtube-nocookie.com https://cargolog-28bdd.firebaseapp.com https://apis.google.com",
+    "frame-src https://www.youtube-nocookie.com https://cargolog-28bdd.firebaseapp.com https://apis.google.com"
+    " https://www.googletagmanager.com",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
@@ -103,8 +104,13 @@ def check_page(name: str, s: str) -> list[str]:
             continue
         if re.match(r"(https?:)?//", src.group(1)):
             bad.append(f"{name}: чужой скрипт {src.group(1)} — класть на сайт")
-    if re.search(r"\son[a-z]+\s*=\s*\"", re.sub(r"<!--.*?-->", "", s, flags=re.S)):
-        bad.append(f"{name}: обработчик on…= в разметке — политика его не пустит")
+    plain = re.sub(r"<!--.*?-->", "", s, flags=re.S)
+    for tag in re.findall(r"<[a-zA-Z][^>]*>", plain):
+        if re.search(r"""\son[a-z]+\s*=""", tag):
+            bad.append(f"{name}: обработчик on…= в разметке — политика его не пустит: {tag[:60]}")
+            break
+    if re.search(r"""(href|src|action)\s*=\s*["']?\s*javascript:""", plain, re.I):
+        bad.append(f"{name}: адрес javascript: — политика его не пустит")
     for m in re.finditer(r"<link\b[^>]*>", s):
         tag = m.group(0)
         href = re.search(r'href="([^"]+)"', tag)
@@ -112,8 +118,8 @@ def check_page(name: str, s: str) -> list[str]:
             continue
         if href.group(1).startswith("https://fonts.googleapis.com/"):
             continue
-        if 'integrity="sha' not in tag or 'crossorigin="anonymous"' not in tag:
-            bad.append(f"{name}: чужой стиль без SRI: {href.group(1)}")
+        if tag != FA_LINK:
+            bad.append(f"{name}: чужой стиль не тот или SRI не тот: {href.group(1)} (источник — FA_LINK)")
     if "tailwind.css" in s and not head.rstrip().endswith('<link rel="stylesheet" href="tailwind.css">'):
         bad.append(f"{name}: tailwind.css не последним в <head> — значки и стили страницы лягут иначе")
     for bad_src in ("cdn.tailwindcss.com", "cdn.jsdelivr.net", "emailjs", "tailwind.config ="):
@@ -128,16 +134,56 @@ def check_classes(name: str, s: str, read, scripts: str = "") -> list[str]:
     css = "".join(re.findall(r"<style>(.*?)</style>", s, re.S))
     for href in re.findall(r'<link rel="stylesheet" href="([^":]+\.css)"', s):
         css += read(href) or ""
+    tokens = set()
+    for cls in re.findall(r'class="([^"]*)"', s + scripts):
+        cls = re.sub(r"\$\{[^}]*\}", " ", cls)  # подстановки шаблона — не классы
+        tokens.update(cls.split())
+    for args in re.findall(r"classList\.(?:add|toggle|remove|replace)\(([^)]*)\)", scripts + s):
+        tokens.update(re.findall(r"""['"]([\w:./\[\]-]+)['"]""", args))
+    for val in re.findall(r"""className\s*=\s*["']([^"'$`{}]*)["']""", scripts + s):
+        tokens.update(val.split())
     missing = set()
-    for cls in re.findall(r'class="([^"$`{}]*)"', s + scripts):
-        for t in cls.split():
-            if t.startswith("fa-") or t in ("fa", "fas", "far", "fab") or t in HOOK_CLASSES:
-                continue
-            if "." + _css_escape(t) in css or re.search(r"\." + re.escape(t) + r"(?![\w-])", css):
-                continue
-            missing.add(t)
+    for t in tokens:
+        if not re.fullmatch(r"-?[A-Za-z][\w:./\[\]%-]*", t):  # обрывки шаблона (${a ? "x" : "y"}) — не классы
+            continue
+        if t.startswith("fa-") or t in ("fa", "fas", "far", "fab") or t in HOOK_CLASSES:
+            continue
+        if re.search(r"\." + re.escape(_css_escape(t)) + r"(?![\w-])", css):
+            continue
+        missing.add(t)
     return [f"{name}: нет правила для класса {', '.join(sorted(missing)[:8])} — пересобрать tailwind.css "
             "(sh tools/build-css.sh)"] if missing else []
+
+
+def _directive(name: str) -> list[str]:
+    for d in CSP.split("; "):
+        if d.split(" ")[0] == name:
+            return d.split(" ")[1:]
+    return []
+
+
+def _allowed(url: str, directive: str) -> bool:
+    for src in _directive(directive):
+        if src.endswith("/") and url.startswith(src):
+            return True
+        host = re.match(r"https://([^/]+)", url)
+        pat = re.match(r"https://([^/]+)$", src)
+        if host and pat and re.fullmatch(re.escape(pat.group(1)).replace(r"\*", r"[^/]+"), host.group(1)):
+            return True
+    return False
+
+
+def check_policy_covers(name: str, js: str) -> list[str]:
+    """Политика обязана пускать то, что скрипты сайта реально грузят: import с чужого адреса — script-src,
+    fetch на чужой адрес — connect-src. Иначе на живом сайте тихо отвалится вход или история версий."""
+    bad = []
+    for url in re.findall(r"""(?:import\s[^;]*?from\s*|import\(\s*)["'](https://[^"']+)["']""", js):
+        if not _allowed(url, "script-src"):
+            bad.append(f"{name}: политика не пускает скрипт {url}")
+    for url in re.findall(r"""fetch\(\s*[`"'](https://[^`"'/$]+)""", js):
+        if not _allowed(url + "/", "connect-src"):
+            bad.append(f"{name}: политика не пускает запрос на {url}")
+    return bad
 
 
 def check(site: Path, read=None, names=None) -> list[str]:
@@ -155,9 +201,12 @@ def check(site: Path, read=None, names=None) -> list[str]:
             bad.append(f"{n}: не читается")
             continue
         bad += check_page(n, s)
+        # brand.js рисует баннер только на страницах с data-brand-banner — на остальных его классы не нужны
         own = "".join(read(src) or "" for src in re.findall(r'<script[^>]*src="([^":]+\.js)"', s)
-                      if src in SCRIPTS_WITH_MARKUP)
+                      if src in SCRIPTS_WITH_MARKUP and (src != "brand.js" or "data-brand-banner" in s))
         bad += check_classes(n, s, read, own)
+        mine = "".join(read(src) or "" for src in re.findall(r'<script[^>]*src="([^":]+\.js)"', s))
+        bad += check_policy_covers(n, mine)
     return bad
 
 

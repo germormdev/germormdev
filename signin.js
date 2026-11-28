@@ -39,7 +39,7 @@ const ADMIN_EMAILS = ["germormdev@gmail.com", "ormgerm@gmail.com"];
 // Токен GitHub хранится в localStorage этого браузера и вводится в поле «GitHub token» админки.
 // Принимается ТОЛЬКО fine-grained токен (github_pat_…) на один этот репозиторий, право Contents: write,
 // со сроком действия (аудит 28.11.2026: классический ghp_… открывает все репозитории аккаунта).
-// Панель сама проверяет токен у GitHub и показывает, до какого числа он живёт.
+// Панель сама проверяет токен у GitHub (fine-grained, доступ к репозиторию, нет лишних прав); срок задаёт выпуск.
 // Скриншоты заливаются в screenshots/ в этом репо через GitHub Contents API.
 const GITHUB_OWNER = "germormdev";
 const GITHUB_REPO  = "germormdev.github.io";
@@ -695,8 +695,15 @@ function parseLines(text) {
 // На фронте URL: https://vecturabook.com/screenshots/{fileName}
 // ═══════════════════════════════════════════════════════════════════════
 
+// Классический токен (ghp_… и прочие не github_pat_…), оставшийся в браузере от старой кнопки, стирается
+// при первом же чтении и в загрузку не идёт: он открывал все репозитории аккаунта (аудит 28.11.2026).
 function getGitHubPat() {
-  return localStorage.getItem(PAT_LS_KEY) || "";
+  const pat = localStorage.getItem(PAT_LS_KEY) || "";
+  if (pat && !pat.startsWith("github_pat_")) {
+    localStorage.removeItem(PAT_LS_KEY);
+    return "";
+  }
+  return pat;
 }
 
 function setGitHubPat(pat) {
@@ -888,28 +895,36 @@ async function deleteFromGitHub(path, sha, pat) {
   }
 }
 
-// Проверка токена у самого GitHub (аудит 28.11.2026). Годен только fine-grained токен (github_pat_…),
-// который видит ровно один репозиторий — этот — и у которого есть срок действия. Классический ghp_…
-// (все репозитории аккаунта, без срока) не принимается вовсе.
+// Проверка токена у самого GitHub (аудит 28.11.2026). Годен только fine-grained токен (github_pat_…) с доступом
+// к этому репозиторию и БЕЗ лишних прав: вебхуки, секреты и ключи репозитория ему обязаны быть закрыты.
+// Срок и выбор репозитория задаются при выпуске токена — браузеру GitHub их не показывает (заголовок срока
+// не открыт для CORS, а /user/repos у fine-grained токена перечисляет и публичные репозитории), поэтому здесь
+// они не проверяются. Классический ghp_… (все репозитории аккаунта) не принимается вовсе.
+const PAT_MUST_BE_CLOSED = [
+  ["hooks", "webhooks"],
+  ["actions/secrets/public-key", "secrets"],
+  ["keys", "administration"],
+];
+
 async function inspectGitHubPat(pat) {
   if (!pat) return { ok: false, text: "No token in this browser." };
   if (!pat.startsWith("github_pat_")) {
     return { ok: false, text: "Not a fine-grained token (github_pat_…). Classic tokens open every repository — not accepted." };
   }
   const h = { "Authorization": `Bearer ${pat}`, "Accept": "application/vnd.github+json" };
-  const repo = await fetch(`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}`, { headers: h });
+  const base = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}`;
+  const repo = await fetch(base, { headers: h });
   if (repo.status === 401) return { ok: false, text: "GitHub rejected the token (expired or revoked)." };
   if (!repo.ok) return { ok: false, text: `Token has no access to ${GITHUB_REPO} (HTTP ${repo.status}).` };
-  const expires = repo.headers.get("github-authentication-token-expiration") || "";
-  if (!expires) return { ok: false, text: "Token has no expiration date — issue one with an expiry." };
-  const list = await fetch("https://api.github.com/user/repos?per_page=100", { headers: h });
-  const repos = list.ok ? await list.json() : [];
-  const names = Array.isArray(repos) ? repos.map((r) => r.full_name) : [];
-  if (names.length !== 1 || names[0] !== `${GITHUB_OWNER}/${GITHUB_REPO}`) {
-    return { ok: false, text: `Token sees ${names.length} repositories — must be only ${GITHUB_REPO}.` };
+  const extra = [];
+  for (const [path, what] of PAT_MUST_BE_CLOSED) {
+    const r = await fetch(`${base}/${path}`, { headers: h });
+    if (r.ok) extra.push(what);
   }
-  const days = Math.floor((Date.parse(expires) - Date.now()) / 86400000);
-  return { ok: true, soon: days < 14, text: `Fine-grained, only ${GITHUB_REPO}, expires ${expires.slice(0, 10)} (${days} days).` };
+  if (extra.length) {
+    return { ok: false, text: `Token has more rights than needed (${extra.join(", ")}) — issue one with Contents only.` };
+  }
+  return { ok: true, text: `Fine-grained, reaches ${GITHUB_REPO}, no extra rights. Expiry: see GitHub → Settings → Fine-grained tokens.` };
 }
 
 async function showGitHubPatStatus() {
@@ -920,8 +935,8 @@ async function showGitHubPatStatus() {
   let r;
   try { r = await inspectGitHubPat(getGitHubPat()); }
   catch (e) { r = { ok: false, text: "GitHub is not reachable: " + e.message }; }
-  box.textContent = (r.ok ? "✓ " : "✗ ") + r.text + (r.soon ? " Renew soon." : "");
-  box.className = "text-xs mt-1 " + (r.ok && !r.soon ? "text-green-700" : "text-red-700");
+  box.textContent = (r.ok ? "✓ " : "✗ ") + r.text;
+  box.className = "text-xs mt-1 " + (r.ok ? "text-green-700" : "text-red-700");
 }
 
 function setupGitHubPatUI() {
