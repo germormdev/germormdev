@@ -8,9 +8,8 @@
 //   - versions.html — админ-формы (видны только whitelist email'ам)
 //
 // Зависимости (подключить в HTML до этого файла):
-//   - Firebase v10 ES modules CDN
-//   - EmailJS SDK v4 CDN
-//   - Tailwind CSS
+//   - Firebase v10 ES modules (gstatic, разрешён политикой CSP — tools/site_security.py)
+//   - tailwind.css — собирается на сайте (tools/build-css.sh), с CDN не грузится (аудит 28.11.2026)
 // ═══════════════════════════════════════════════════════════════════════
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
@@ -33,16 +32,14 @@ const firebaseConfig = {
   measurementId: "G-1W3HBDDM7P"
 };
 
-// ── EmailJS config ───────────────────────────────────────────────────
-const EMAILJS_PUBLIC_KEY = "hkEmjKw6XParMcuQ0";
-const EMAILJS_SERVICE_ID = "service_gs58cka";
-const EMAILJS_TEMPLATE_ID = "template_ot60bck";
-
 // ── Whitelist админов ────────────────────────────────────────────────
 const ADMIN_EMAILS = ["germormdev@gmail.com", "ormgerm@gmail.com"];
 
 // ── GitHub repo для скриншотов ───────────────────────────────────────
-// PAT хранится в localStorage и вводится админом один раз через "Set GitHub Token".
+// Токен GitHub хранится в localStorage этого браузера и вводится в поле «GitHub token» админки.
+// Принимается ТОЛЬКО fine-grained токен (github_pat_…) на один этот репозиторий, право Contents: write,
+// со сроком действия (аудит 28.11.2026: классический ghp_… открывает все репозитории аккаунта).
+// Панель сама проверяет токен у GitHub и показывает, до какого числа он живёт.
 // Скриншоты заливаются в screenshots/ в этом репо через GitHub Contents API.
 const GITHUB_OWNER = "germormdev";
 const GITHUB_REPO  = "germormdev.github.io";
@@ -57,9 +54,6 @@ const db = getFirestore(app);
 const provider = new GoogleAuthProvider();
 provider.setCustomParameters({ prompt: "select_account" });
 
-if (typeof emailjs !== "undefined") {
-  emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
-}
 
 // ── Локализация UI-сообщений ─────────────────────────────────────────
 const LOCALE = (document.documentElement.lang || "en").toLowerCase();
@@ -196,43 +190,6 @@ async function handleSignIn() {
       if (btn.dataset.origLabel) btn.innerHTML = btn.dataset.origLabel;
     }
   }
-}
-
-async function registerTester(user) {
-  const email = user.email;
-  const uid = user.uid;
-  const displayName = user.displayName || "";
-
-  const existing = await getDoc(doc(db, "pending_testers", uid));
-  if (existing.exists()) {
-    showStatus(t("welcome_already_registered"), false);
-    return;
-  }
-
-  await setDoc(doc(db, "pending_testers", uid), {
-    email,
-    displayName,
-    photoURL: user.photoURL || "",
-    locale: LOCALE,
-    userAgent: navigator.userAgent || "",
-    createdAt: serverTimestamp(),
-    status: "pending"
-  });
-
-  try {
-    if (typeof emailjs !== "undefined") {
-      await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
-        user_email: email,
-        user_name: displayName,
-        timestamp: new Date().toISOString(),
-        locale: LOCALE
-      });
-    }
-  } catch (e) {
-    console.warn("EmailJS notification failed:", e);
-  }
-
-  showStatus(t("welcome_registered"), false);
 }
 
 async function handleSignOut() {
@@ -799,7 +756,7 @@ async function loadScreenshotsAdmin() {
         if (!confirm(t("confirm_delete_screenshot"))) return;
         const pat = getGitHubPat();
         if (!pat) {
-          alert("GitHub token not set. Click 'Set GitHub Token'.");
+          alert("GitHub token not set: put it in the GitHub token field at the top.");
           return;
         }
         try {
@@ -831,7 +788,7 @@ function setupScreenshotForm() {
 
     const pat = getGitHubPat();
     if (!pat) {
-      alert("GitHub token not set. Click 'Set GitHub Token' first.");
+      alert("GitHub token not set: put it in the GitHub token field at the top.");
       return;
     }
 
@@ -931,28 +888,62 @@ async function deleteFromGitHub(path, sha, pat) {
   }
 }
 
+// Проверка токена у самого GitHub (аудит 28.11.2026). Годен только fine-grained токен (github_pat_…),
+// который видит ровно один репозиторий — этот — и у которого есть срок действия. Классический ghp_…
+// (все репозитории аккаунта, без срока) не принимается вовсе.
+async function inspectGitHubPat(pat) {
+  if (!pat) return { ok: false, text: "No token in this browser." };
+  if (!pat.startsWith("github_pat_")) {
+    return { ok: false, text: "Not a fine-grained token (github_pat_…). Classic tokens open every repository — not accepted." };
+  }
+  const h = { "Authorization": `Bearer ${pat}`, "Accept": "application/vnd.github+json" };
+  const repo = await fetch(`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}`, { headers: h });
+  if (repo.status === 401) return { ok: false, text: "GitHub rejected the token (expired or revoked)." };
+  if (!repo.ok) return { ok: false, text: `Token has no access to ${GITHUB_REPO} (HTTP ${repo.status}).` };
+  const expires = repo.headers.get("github-authentication-token-expiration") || "";
+  if (!expires) return { ok: false, text: "Token has no expiration date — issue one with an expiry." };
+  const list = await fetch("https://api.github.com/user/repos?per_page=100", { headers: h });
+  const repos = list.ok ? await list.json() : [];
+  const names = Array.isArray(repos) ? repos.map((r) => r.full_name) : [];
+  if (names.length !== 1 || names[0] !== `${GITHUB_OWNER}/${GITHUB_REPO}`) {
+    return { ok: false, text: `Token sees ${names.length} repositories — must be only ${GITHUB_REPO}.` };
+  }
+  const days = Math.floor((Date.parse(expires) - Date.now()) / 86400000);
+  return { ok: true, soon: days < 14, text: `Fine-grained, only ${GITHUB_REPO}, expires ${expires.slice(0, 10)} (${days} days).` };
+}
+
+async function showGitHubPatStatus() {
+  const box = document.getElementById("github-pat-status");
+  if (!box) return;
+  box.textContent = "Checking token…";
+  box.className = "text-xs mt-1 text-gray-500";
+  let r;
+  try { r = await inspectGitHubPat(getGitHubPat()); }
+  catch (e) { r = { ok: false, text: "GitHub is not reachable: " + e.message }; }
+  box.textContent = (r.ok ? "✓ " : "✗ ") + r.text + (r.soon ? " Renew soon." : "");
+  box.className = "text-xs mt-1 " + (r.ok && !r.soon ? "text-green-700" : "text-red-700");
+}
+
 function setupGitHubPatUI() {
-  const btn = document.getElementById("btn-set-github-pat");
-  if (!btn) return;
-  btn.addEventListener("click", () => {
-    const current = getGitHubPat();
-    const masked = current ? `${current.slice(0, 6)}…${current.slice(-4)}` : "(not set)";
-    const next = prompt(
-      `GitHub Personal Access Token (current: ${masked}).\n` +
-      `Required scopes: contents:write on this repo.\n` +
-      `Stored only in this browser's localStorage.\n\n` +
-      `Enter new token (or empty string to clear):`,
-      ""
-    );
-    if (next === null) return; // cancel
-    if (next.trim() === "") {
-      clearGitHubPat();
-      alert("Token cleared.");
-    } else {
-      setGitHubPat(next.trim());
-      alert("Token saved to localStorage.");
+  const input = document.getElementById("github-pat-input");
+  const save = document.getElementById("btn-save-github-pat");
+  const clear = document.getElementById("btn-clear-github-pat");
+  if (!input || !save || !clear) return;
+  save.addEventListener("click", async () => {
+    const pat = input.value.trim();
+    input.value = "";
+    if (!pat) return;
+    let r;
+    try { r = await inspectGitHubPat(pat); }
+    catch (e) { r = { ok: false, text: "GitHub is not reachable: " + e.message }; }
+    if (r.ok) setGitHubPat(pat);
+    await showGitHubPatStatus();
+    if (!r.ok) {
+      const box = document.getElementById("github-pat-status");
+      if (box) { box.textContent = "✗ Not saved: " + r.text; box.className = "text-xs mt-1 text-red-700"; }
     }
   });
+  clear.addEventListener("click", () => { clearGitHubPat(); showGitHubPatStatus(); });
 }
 
 // ═══════════════════════════════════════════════════════════════════════
@@ -988,6 +979,7 @@ function updateAdminUI(user) {
     }
     // Подгружаем админ-списки (только на versions.html, где они есть)
     loadScreenshotsAdmin();
+    showGitHubPatStatus();
   } else {
     if (adminBlock) adminBlock.classList.add("hidden");
     if (userBadge) userBadge.classList.add("hidden");

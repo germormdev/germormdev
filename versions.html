@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com/firebasejs/10.13.0/ https://www.googletagmanager.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https:; media-src 'self'; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.youtube-nocookie.com https://cargolog-28bdd.firebaseapp.com https://apis.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>VecturaBook — Version History</title>
     <script src="analytics.js"></script>
@@ -27,55 +28,10 @@
     <meta name="twitter:title" content="VecturaBook">
     <meta name="twitter:description" content="VecturaBook version history: what changed in each release of the logbook app for truck drivers on Android and iPhone.">
     <meta name="twitter:image" content="https://vecturabook.com/og-icon.png">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- 30.07.2026: палитра сайта = палитра приложения (пресет «Манила»,
-         канон domain/.../theme/ColorScheme.kt val LIGHT). Переопределяем шкалы
-         Tailwind, а не классы в разметке: так же перекрашивается и то, что
-         рисует signin.js на лету. -->
-    <script>
-      tailwind.config = {
-        theme: {
-          extend: {
-            colors: {
-              white: '#FBF7EF',          // поверхность карточек — тёплая, не белая
-              gray: {
-                50:  '#F6EFE4',          // фон страницы (background)
-                100: '#EFE4D0',          // тулбар
-                200: '#E6D9C2',
-                300: '#D8C9B0',          // border
-                400: '#A08B69',
-                500: '#7A6749',          // textSecondary
-                600: '#6B5941',
-                700: '#5A4A33',
-                800: '#43301B',          // font — основной текст
-                900: '#2E2418'           // самая тёмная сепия (кнопки, рамки)
-              },
-              orange: {
-                50:  '#FBEDE4',
-                100: '#F5DCCB',
-                200: '#EDC3A5',
-                300: '#E5A87F',
-                400: '#E8935B',          // акцент тёмных пресетов — ховер на тёмном
-                500: '#C9713F',          // АКЦЕНТ приложения
-                600: '#B05F2E',          // акцент «Крафта» — ховер на светлом
-                700: '#944E24',
-                800: '#78401E',
-                900: '#5C3218'
-              }
-            },
-            fontFamily: {
-              sans: ['Newsreader', 'Georgia', 'serif'],
-              display: ['Fraunces', 'Georgia', 'serif']
-            }
-          }
-        }
-      }
-    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer">
     <style>
         /* 30.07.2026: бумага вместо плоской заливки. Полосы — как разлиновка
            бортового журнала, очень слабые, чтобы не мешать чтению. */
@@ -135,6 +91,7 @@
         .tab-pane { display: none; }
         .tab-pane.active { display: block; }
     </style>
+    <link rel="stylesheet" href="tailwind.css">
 </head>
 <body class="bg-gray-50 text-gray-800">
 
@@ -168,9 +125,9 @@
 
         <!-- Locale filter (видим всем) -->
         <div class="text-center mb-8">
-            <button onclick="switchLocale('en', this)" class="locale-btn px-4 py-2 mx-1 border-2 border-orange-500 text-orange-500 rounded-full text-sm font-semibold transition active">English</button>
-            <button onclick="switchLocale('ru', this)" class="locale-btn px-4 py-2 mx-1 border-2 border-orange-500 text-orange-500 rounded-full text-sm font-semibold transition">Русский</button>
-            <button onclick="switchLocale('he', this)" class="locale-btn px-4 py-2 mx-1 border-2 border-orange-500 text-orange-500 rounded-full text-sm font-semibold transition">עברית</button>
+            <button type="button" data-locale="en" class="locale-btn px-4 py-2 mx-1 border-2 border-orange-500 text-orange-500 rounded-full text-sm font-semibold transition active">English</button>
+            <button type="button" data-locale="ru" class="locale-btn px-4 py-2 mx-1 border-2 border-orange-500 text-orange-500 rounded-full text-sm font-semibold transition">Русский</button>
+            <button type="button" data-locale="he" class="locale-btn px-4 py-2 mx-1 border-2 border-orange-500 text-orange-500 rounded-full text-sm font-semibold transition">עברית</button>
         </div>
 
         <!-- ────────────────────────────────────────────────────────────
@@ -192,10 +149,21 @@
                     <i class="fa-solid fa-screwdriver-wrench text-orange-500 mr-2"></i>
                     Admin
                 </h2>
-                <button id="btn-set-github-pat"
-                        class="text-xs bg-gray-800 hover:bg-gray-900 text-white px-3 py-1.5 rounded-lg">
-                    <i class="fa-brands fa-github mr-1"></i> Set GitHub Token
-                </button>
+                <!-- Токен GitHub для загрузки снимков: только fine-grained на этот репозиторий, со сроком
+                     (аудит 28.11.2026). Поле, а не prompt(): signin.js проверяет токен у GitHub до сохранения. -->
+                <div id="github-pat-panel" class="text-xs">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <i class="fa-brands fa-github text-gray-700"></i>
+                        <input id="github-pat-input" type="password" autocomplete="off" spellcheck="false"
+                               placeholder="GitHub token (github_pat_…)"
+                               class="w-56 px-2 py-1.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 outline-none">
+                        <button id="btn-save-github-pat" type="button"
+                                class="bg-gray-800 hover:bg-gray-900 text-white px-3 py-1.5 rounded-lg">Save</button>
+                        <button id="btn-clear-github-pat" type="button"
+                                class="text-gray-600 hover:underline px-1">Clear</button>
+                    </div>
+                    <div id="github-pat-status" class="text-xs mt-1 text-gray-500"></div>
+                </div>
             </div>
 
             <!-- Табы -->
@@ -392,7 +360,8 @@
                 <p class="text-xs text-gray-500 mt-3">
                     <i class="fa-solid fa-circle-info mr-1"></i>
                     Files commit to <code class="text-xs bg-gray-100 px-1">screenshots/</code> in GitHub.
-                    Set token first via "Set GitHub Token" button. Token requires <em>contents:write</em> scope.
+                    Put the GitHub token in the field at the top first: fine-grained, only this repository,
+                    <em>Contents: read and write</em>, with an expiry date.
                 </p>
             </div>
 
@@ -418,46 +387,7 @@
         </div>
     </footer>
 
-    <script>
-        // Locale switch (как было)
-        function switchLocale(lang, btn) {
-            document.documentElement.lang = lang;
-            document.documentElement.dir = lang === 'he' ? 'rtl' : 'ltr';
-            document.querySelectorAll('.locale-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            location.hash = '#' + lang;
-            location.reload();
-        }
-        if (location.hash) {
-            const lang = location.hash.replace('#', '');
-            if (['en', 'ru', 'he'].includes(lang)) {
-                document.documentElement.lang = lang;
-                document.documentElement.dir = lang === 'he' ? 'rtl' : 'ltr';
-                document.addEventListener('DOMContentLoaded', () => {
-                    document.querySelectorAll('.locale-btn').forEach(b => {
-                        if (b.textContent.trim() === ({en:'English',ru:'Русский',he:'עברית'}[lang])) {
-                            document.querySelectorAll('.locale-btn').forEach(x => x.classList.remove('active'));
-                            b.classList.add('active');
-                        }
-                    });
-                });
-            }
-        }
-
-        // Tab switching
-        document.addEventListener('DOMContentLoaded', () => {
-            document.querySelectorAll('.tab-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const targetId = btn.dataset.tab;
-                    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-                    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
-                    btn.classList.add('active');
-                    const pane = document.getElementById(targetId);
-                    if (pane) pane.classList.add('active');
-                });
-            });
-        });
-    </script>
+    <script src="versions-page.js"></script>
 
     <script type="module" src="signin.js"></script>
 </body>

@@ -8,10 +8,8 @@ from site_links import fleet_guide
 
 SITE = Path(sys.argv[1])
 index = (SITE / "index.html").read_text(encoding="utf-8")
-m = re.search(r'(    <script src="https://cdn\.tailwindcss\.com"></script>.*?<link rel="stylesheet" href="https://cdnjs\.cloudflare\.com/ajax/libs/font-awesome/6\.4\.0/css/all\.min\.css">)', index, re.S)
+m = re.search(r'(    <link rel="preconnect" href="https://fonts\.googleapis\.com">.*?<link rel="stylesheet" href="https://cdnjs\.cloudflare\.com/ajax/libs/font-awesome/6\.4\.0/css/all\.min\.css"[^>]*>)', index, re.S)
 HEAD_SHARED = m.group(1)
-# emailjs на Pro не нужен
-HEAD_SHARED = re.sub(r'\s*<script src="https://cdn\.jsdelivr\.net/npm/@emailjs[^>]*></script>', '', HEAD_SHARED)
 
 MAIL = "support@vecturabook.com"
 PAGES = {"en": "pro.html", "ru": "pro-ru.html", "he": "pro-he.html"}
@@ -207,6 +205,7 @@ def page(lang):
 <!-- Голова ниже (палитра «Манила», шрифты, значки) — та же, что у index.html. Страницу собирает один шаблон на три языка. -->
 {HEAD_SHARED}
     <link rel="stylesheet" href="pro.css">
+    <link rel="stylesheet" href="tailwind.css">
 </head>
 <body class="bg-gray-50 text-gray-800">
 
@@ -291,3 +290,8 @@ def page(lang):
 for lang, name in PAGES.items():
     (SITE / name).write_text(page(lang), encoding="utf-8")
     print("written", name)
+
+# Политика CSP и SRI — из одного источника, как у остальных страниц (аудит 28.11.2026).
+sys.path.insert(0, str(Path(__file__).resolve().parent / "tools"))
+import site_security  # noqa: E402
+site_security.apply(SITE)

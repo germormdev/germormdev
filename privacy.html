@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com/firebasejs/10.13.0/ https://www.googletagmanager.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https:; media-src 'self'; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.youtube-nocookie.com https://cargolog-28bdd.firebaseapp.com https://apis.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VecturaBook (formerly CargoLog) — Privacy Policy</title>
     <script src="analytics.js"></script>
@@ -248,23 +249,6 @@
   <footer>© 2026 VecturaBook (formerly CargoLog) · <a id="home-foot" href="index.html">vecturabook.com</a> · support@vecturabook.com</footer>
 </div>
 
-<script>
-  const tabs=document.querySelectorAll('.tab');
-  const secs=document.querySelectorAll('.lang');
-  tabs.forEach(t=>t.addEventListener('click',()=>{
-    tabs.forEach(x=>x.classList.remove('active'));
-    secs.forEach(x=>x.classList.remove('active'));
-    t.classList.add('active');
-    document.getElementById(t.dataset.l).classList.add('active');
-    document.documentElement.lang=t.dataset.l;
-    // Шапка и подвал ведут на главную того языка, что выбран: из встроенного браузера магазина выйти больше нечем.
-    const home={en:'index.html',ru:'ru.html',he:'he.html'}[t.dataset.l];
-    document.getElementById('brand').href=home;
-    document.getElementById('home-foot').href=home;
-  }));
-  // Приложение открывает политику с якорем языка (#ru, #he): без этого водитель видел английский раздел.
-  const wanted=[...tabs].find(t=>'#'+t.dataset.l===location.hash);
-  if(wanted) wanted.click();
-</script>
+<script src="privacy.js"></script>
 </body>
 </html>

@@ -630,6 +630,17 @@ for p, (must, banned) in PRO_CLOUD.items():
         bad.append("вернулось «%s»" % banned)
     say(not bad, "%s сервер%s" % (p, ("  <- " + "; ".join(bad)) if bad else ": своя инфраструктура или наш облачный"))
 
+print("\n[4.9] безопасность страниц: одна политика CSP (tools/site_security.py), чужих скриптов нет (Tailwind — свой tailwind.css, EmailJS снят), чужие стили с SRI, встроенного кода нет, у каждого класса есть правило (аудит, German 28.11.2026)")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools"))
+import site_security
+SEC_PAGES = PAGES + ["pro.html", "pro-ru.html", "pro-he.html"]
+if LOCAL:
+    SEC_PAGES = sorted(set(SEC_PAGES) | {f for f in os.listdir(LOCAL) if f.endswith(".html")})
+sec_bad = site_security.check(None, fetch, SEC_PAGES)
+for p in SEC_PAGES:
+    mine = [b for b in sec_bad if b.startswith(p + ":")]
+    say(not mine, "%s%s" % (p, ("  <- " + "; ".join(m[len(p) + 2:] for m in mine)) if mine else ": политика на месте, всё своё или с SRI"))
+
 print("\n[5] нет обещаний, что данные или местоположение не уходят")
 for p in PAGES:
     d = docs.get(p)

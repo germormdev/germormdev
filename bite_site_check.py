@@ -65,7 +65,7 @@ def copy_site():
         shutil.copy2(os.path.join(HERE, name), site)
     # Страницы и скрипты, которые сторож читает сверх PAGES (Pro, features-pdf.js), — копией: укус их правит.
     for name in os.listdir(HERE):
-        if name.endswith((".html", ".js")) and not os.path.exists(os.path.join(site, name)):
+        if name.endswith((".html", ".js", ".css")) and not os.path.exists(os.path.join(site, name)):
             shutil.copy2(os.path.join(HERE, name), site)
     # Ролики, значки, PDF и кадры тяжёлые — копия ссылается на папки дерева, а не тащит их.
     for folder in ("video", "badges", "features", "pro"):
@@ -262,6 +262,30 @@ def main():
     io.open(os.path.join(site_x, "pro-ru.html"), "w", encoding="utf-8", newline="").write(t)
     judge("X. «не в чужом облаке» на pro-ru.html", *run_check(site_x, live, released), "вернулось «чужом облаке»")
     shutil.rmtree(site_x, ignore_errors=True)
+
+    # Y1-Y6. безопасность страниц [4.9] (аудит 28.11.2026): каждый дефект — в своей копии.
+    def bite_y(label, name, old, new, expect, regex=False):
+        site_y = copy_site()
+        path = os.path.join(site_y, name)
+        t = io.open(path, encoding="utf-8", newline="").read()
+        t2 = re.sub(old, new, t, count=1, flags=re.S) if regex else t.replace(old, new, 1)
+        if t2 == t:
+            raise SystemExit("укус %s не нашёл, что портить в %s" % (label, name))
+        io.open(path, "w", encoding="utf-8", newline="").write(t2)
+        judge(label, *run_check(site_y, live, released), expect)
+        shutil.rmtree(site_y, ignore_errors=True)
+    bite_y("Y1. Tailwind снова с CDN на index.html", "index.html", "</head>",
+           '<script src="https://cdn.tailwindcss.com"></script></head>', "чужой скрипт https://cdn.tailwindcss.com")
+    bite_y("Y2. встроенный <script> на ru.html", "ru.html", '<script src="home.js"></script>',
+           "<script>var x = 1;</script>", "встроенный <script>")
+    bite_y("Y3. Font Awesome без SRI на he.html", "he.html", r' integrity="sha512-[^"]+"', "",
+           "чужой стиль без SRI", regex=True)
+    bite_y("Y4. onclick= в versions.html", "versions.html", 'data-locale="ru"',
+           'onclick="switchLocale(\'ru\', this)"', "обработчик on…= в разметке")
+    bite_y("Y5. класс без правила (tailwind.css не пересобран) на pro.html", "pro.html", 'class="',
+           'class="bg-orange-950 ', "нет правила для класса bg-orange-950")
+    bite_y("Y6. политика CSP пропала с pro-ru.html", "pro-ru.html",
+           r'[ \t]*<meta http-equiv="Content-Security-Policy"[^>]*>\n', "", "политика CSP не та или не одна", regex=True)
 
     # H. список выпущенного не прочитан
     judge("H. список выпущенного недоступен", *run_check(site, live, os.path.join(work, "нет-такого.txt")),

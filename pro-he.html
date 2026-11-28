@@ -2,6 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com/firebasejs/10.13.0/ https://www.googletagmanager.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https:; media-src 'self'; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.youtube-nocookie.com https://cargolog-28bdd.firebaseapp.com https://apis.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>VecturaBook Pro — תוכנה לחברות הובלה</title>
     <script src="analytics.js"></script>
@@ -31,55 +32,12 @@
     <meta name="twitter:description" content="VecturaBook Pro: שרת משלכם בחברה, חלון סדרן ל-Windows, Mac ואנדרואיד, נהגים, משאיות, נגררים, צימודים, נסיעות, סניפים, טיפולים ומועדים. מותאם לחברה שלכם, והנתונים מועברים מהמערכת הקודמת.">
     <meta name="twitter:image" content="https://vecturabook.com/pro/he-win-fleet.jpg">
 <!-- Голова ниже (палитра «Манила», шрифты, значки) — та же, что у index.html. Страницу собирает один шаблон на три языка. -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- 30.07.2026: палитра сайта = палитра приложения (пресет «Манила»,
-         канон domain/.../theme/ColorScheme.kt val LIGHT). Переопределяем шкалы
-         Tailwind, а не классы в разметке: так же перекрашивается и то, что
-         рисует signin.js на лету. -->
-    <script>
-      tailwind.config = {
-        theme: {
-          extend: {
-            colors: {
-              white: '#FBF7EF',          // поверхность карточек — тёплая, не белая
-              gray: {
-                50:  '#F6EFE4',          // фон страницы (background)
-                100: '#EFE4D0',          // тулбар
-                200: '#E6D9C2',
-                300: '#D8C9B0',          // border
-                400: '#A08B69',
-                500: '#7A6749',          // textSecondary
-                600: '#6B5941',
-                700: '#5A4A33',
-                800: '#43301B',          // font — основной текст
-                900: '#2E2418'           // самая тёмная сепия (кнопки, рамки)
-              },
-              orange: {
-                50:  '#FBEDE4',
-                100: '#F5DCCB',
-                200: '#EDC3A5',
-                300: '#E5A87F',
-                400: '#E8935B',          // акцент тёмных пресетов — ховер на тёмном
-                500: '#C9713F',          // АКЦЕНТ приложения
-                600: '#B05F2E',          // акцент «Крафта» — ховер на светлом
-                700: '#944E24',
-                800: '#78401E',
-                900: '#5C3218'
-              }
-            },
-            fontFamily: {
-              sans: ['Newsreader', 'Georgia', 'serif'],
-              display: ['Fraunces', 'Georgia', 'serif']
-            }
-          }
-        }
-      }
-    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer">
     <link rel="stylesheet" href="pro.css">
+    <link rel="stylesheet" href="tailwind.css">
 </head>
 <body class="bg-gray-50 text-gray-800">
 

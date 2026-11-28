@@ -2,6 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com/firebasejs/10.13.0/ https://www.googletagmanager.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https:; media-src 'self'; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.github.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.youtube-nocookie.com https://cargolog-28bdd.firebaseapp.com https://apis.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>VecturaBook — יומן נסיעות דיגיטלי לנהגי משאיות</title>
     <script src="analytics.js"></script>
@@ -34,55 +35,10 @@
     <meta name="twitter:title" content="VecturaBook">
     <meta name="twitter:description" content="יומן נסיעות לנהגי משאיות: נסיעות, משמרות, תדלוקים, מטענים ומכולות. אפליקציה לאנדרואיד ול-iPhone ותוכנית באינטרנט my.vecturabook.com, 29 שפות.">
     <meta name="twitter:image" content="https://vecturabook.com/og-icon.png">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- 30.07.2026: פלטת האתר = פלטת האפליקציה (פריסט "מנילה",
-         קנון domain/.../theme/ColorScheme.kt val LIGHT). אנחנו דורסים את הסולמות של
-         Tailwind במקום להשתמש במחלקות מוגדרות מראש, כך שכל רכיב נוצר כראוי, כולל
-         מה שמופק באופן דינמי. -->
-    <script>
-      tailwind.config = {
-        theme: {
-          extend: {
-            colors: {
-              white: '#FBF7EF',          // משטח הכרטיסים — חמים, לא לבן
-              gray: {
-                50:  '#F6EFE4',          // רקע העמוד
-                100: '#EFE4D0',          // סרגל כלים
-                200: '#E6D9C2',
-                300: '#D8C9B0',          // גבול
-                400: '#A08B69',
-                500: '#7A6749',          // טקסט משני
-                600: '#6B5941',
-                700: '#5A4A33',
-                800: '#43301B',          // גופן עיקרי
-                900: '#2E2418'           // ספיה כהה (כפתורים)
-              },
-              orange: {
-                50:  '#FBEDE4',
-                100: '#F5DCCB',
-                200: '#EDC3A5',
-                300: '#E5A87F',
-                400: '#E8935B',          // הדגשת רקע כהה
-                500: '#C9713F',          // הדגשת אפליקציה עיקרית
-                600: '#B05F2E',          // הדגשת מעבר
-                700: '#944E24',
-                800: '#78401E',
-                900: '#5C3218'
-              }
-            },
-            fontFamily: {
-              sans: ['Newsreader', 'Georgia', 'serif'],
-              display: ['Fraunces', 'Georgia', 'serif']
-            }
-          }
-        }
-      }
-    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer">
     <style>
         /* 30.07.2026: נייר במקום צבע אחיד. פסים דקים — כמו ביומן. */
         body {
@@ -236,6 +192,7 @@
             transform: translateY(0);
         }
     </style>
+    <link rel="stylesheet" href="tailwind.css">
 </head>
 <body class="bg-gray-50 text-gray-800" data-versions-preview="true" data-brand-banner>
 
@@ -633,104 +590,6 @@
     </footer>
 
     <script type="module" src="signin.js"></script>
-    <script>
-      (function () {
-        var nav = document.querySelector('nav');
-        if (nav) {
-          var onScroll = function () {
-            nav.classList.toggle('scrolled', window.scrollY > 8);
-          };
-          window.addEventListener('scroll', onScroll, { passive: true });
-          onScroll();
-        }
-
-        var playBtn = document.querySelector('a.bg-gray-900');
-        if (playBtn) playBtn.classList.add('play-btn-animated');
-
-        function animateValue(obj, start, end, duration) {
-            var startTimestamp = null;
-            var step = function(timestamp) {
-                if (!startTimestamp) startTimestamp = timestamp;
-                var progress = Math.min((timestamp - startTimestamp) / duration, 1);
-                var easeProgress = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
-                var currentVal = Math.floor(easeProgress * (end - start) + start);
-                obj.innerHTML = currentVal + (obj.dataset.suffix || '');
-                if (progress < 1) {
-                    window.requestAnimationFrame(step);
-                }
-            };
-            window.requestAnimationFrame(step);
-        }
-
-        if (!('IntersectionObserver' in window)) return;
-        // С этого места и ниже — только украшение. Метку ставим здесь, а не
-        // раньше: до неё страница обязана быть видимой сама по себе.
-        document.documentElement.classList.add('js-anim');
-
-        var statNums = document.querySelectorAll('.stat-num');
-        statNums.forEach(function(el) {
-            var text = el.innerText.trim();
-            var num = parseInt(text.replace(/\D/g, '')); 
-            if (!isNaN(num)) {
-                el.dataset.target = num;
-                el.dataset.suffix = text.replace(/[0-9]/g, ''); 
-                el.innerText = '0' + el.dataset.suffix;
-            }
-        });
-
-        var staggerContainers = ['#content-features', '#content-reasons', '#content-tech'];
-        staggerContainers.forEach(function(selector) {
-            var container = document.querySelector(selector);
-            if (container) {
-                var children = container.querySelectorAll(selector === '#content-features' ? 'div' : 'li');
-                children.forEach(function(child) { child.classList.add('stagger-item'); });
-            }
-        });
-        var io = new IntersectionObserver(function (entries) {
-          entries.forEach(function (e) {
-            if (e.isIntersecting) {
-                var target = e.target;
-
-                if (target.classList.contains('reveal')) {
-                    target.classList.add('shown');
-                }
-
-                if (target.classList.contains('stamp')) {
-                    target.classList.add('shown');
-                }
-
-                if (target.classList.contains('stat-band')) {
-                    var nums = target.querySelectorAll('.stat-num');
-                    nums.forEach(function(numEl) {
-                        if (numEl.dataset.target) {
-                            animateValue(numEl, 0, parseInt(numEl.dataset.target), 2000);
-                            delete numEl.dataset.target; 
-                        }
-                    });
-                }
-
-                if (staggerContainers.includes('#' + target.id)) {
-                    var items = target.querySelectorAll('.stagger-item');
-                    items.forEach(function(item, index) {
-                        setTimeout(function() {
-                            item.classList.add('shown');
-                        }, index * 120);
-                    });
-                }
-
-                io.unobserve(target);
-            }
-          });
-        }, { rootMargin: '0px 0px -8% 0px', threshold: 0.04 });
-
-        // Первый экран (header) не наблюдаем вовсе — он обязан быть виден сразу.
-        document.querySelectorAll('section, .stamp, #content-features, #content-reasons, #content-tech').forEach(function (el) {
-            if (!el.classList.contains('stagger-item') && !el.classList.contains('stamp') && !staggerContainers.includes('#' + el.id)) {
-                el.classList.add('reveal');
-            }
-            io.observe(el);
-        });
-      })();
-    </script>
+    <script src="home.js"></script>
 </body>
 </html>
