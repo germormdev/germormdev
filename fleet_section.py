@@ -20,6 +20,7 @@ TIERS = [3, 5, 10]
 T = {
 "en": dict(
     title="Fleet",                                            # fleet_title
+    free_note="The driver's journal is free for a single driver, with no ads. Paid plans are only for a fleet — an owner with several trucks and drivers.",
     lead="For drivers, VecturaBook is free — journal, trips, refuels, PDF reports — as it has always been. "
          "New in version 2.8.2: a fleet for the owner of a small company.",
     owner_h="For the fleet owner",
@@ -52,6 +53,7 @@ T = {
 ),
 "ru": dict(
     title="Автопарк",
+    free_note="Журнал водителя для одиночного водителя — бесплатно и без рекламы. Платные тарифы — только для автопарка: владельца с несколькими машинами и водителями.",
     lead="Для водителя VecturaBook бесплатна — журнал, рейсы, заправки, отчёты PDF, как и была. "
          "Новое в версии 2.8.2 — автопарк для владельца небольшой фирмы.",
     owner_h="Владельцу автопарка",
@@ -84,6 +86,7 @@ T = {
 ),
 "he": dict(
     title="צי רכב",
+    free_note="יומן הנהג חינמי לנהג יחיד, בלי פרסומות. חבילות בתשלום — רק לצי רכב: בעלים עם כמה משאיות ונהגים.",
     lead="לנהג VecturaBook חינמית — יומן, נסיעות, תדלוקים, דוחות PDF — כמו תמיד. "
          "חדש בגרסה 2.8.2: צי רכב לבעלים של חברה קטנה.",
     owner_h="לבעלים של צי הרכב",
@@ -177,6 +180,7 @@ def section(lang):
             </div>
 {shots(lang, t)}            <div class="bg-orange-50 border border-orange-200 rounded-2xl p-3 md:p-6">
                 <h3 class="text-xl font-bold text-gray-900 mb-2">{t["price_h"]}</h3>
+                <p class="text-green-800 bg-green-50 border border-green-200 rounded-xl px-3 py-2 mb-3" data-free-note><i class="fa-solid fa-circle-check text-green-600" aria-hidden="true"></i> {t["free_note"]}</p>
                 <p class="text-gray-800 font-semibold mb-4">{t["trial"]}</p>
                 <div class="overflow-x-auto mb-4">
                     <table class="w-full text-start text-gray-700 text-xs sm:text-sm md:text-base">
@@ -197,6 +201,16 @@ def section(lang):
     <!-- fleet:end -->'''
 
 
+def hero_note(lang):
+    """Бесплатность в первом экране главной (German 28.11.2026) — та же строка, что у цен автопарка."""
+    return ('<!-- free:begin — из fleet_section.py, руками не править -->\n'
+            '        <p class="inline-flex items-center gap-2 text-base md:text-lg text-green-800 bg-green-50 border border-green-200 '
+            'rounded-2xl px-4 py-2 mb-8 max-w-2xl mx-auto" data-free-note><i class="fa-solid fa-circle-check text-green-600" aria-hidden="true"></i>'
+            '<span>%s</span></p>\n        <!-- free:end -->' % T[lang]["free_note"])
+
+
+HERO_ANCHOR = re.compile(r'(<p id="content-hero-subtitle".*?</p>)', re.S)
+
 ANCHOR = "<!-- VecturaBook Pro (решение German 04.11.2026)"
 for lang, name in PAGES.items():
     p = SITE / name
@@ -207,6 +221,12 @@ for lang, name in PAGES.items():
     else:
         i = s.index(ANCHOR)
         s2 = s[:i] + new + "\n\n    " + s[i:]
+    hn = hero_note(lang)
+    if "<!-- free:begin" in s2:
+        s2 = re.sub(r"<!-- free:begin.*?<!-- free:end -->", lambda _: hn, s2, count=1, flags=re.S)
+    else:
+        s2, k = HERO_ANCHOR.subn(lambda m: m.group(1) + "\n        " + hn, s2, count=1)
+        assert k == 1, name
     if s2 != s:
         p.write_text(s2, encoding="utf-8")
         print("обновлён", name)

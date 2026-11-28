@@ -603,6 +603,21 @@ for p, lang in PROMO_LANG.items():
         bad.append("в «Дорожной карте» вернулась колонка «в тестировании»")
     say(not bad, "%s iPhone %s%s" % (p, lang, ("  <- " + "; ".join(bad)) if bad else ": App Store, без «скоро»"))
 
+print("\n[4.7] бесплатность: плашка «журнал водителя бесплатный, платное — только автопарк» в первом экране (до кнопок магазинов) и у цен автопарка (German 28.11.2026)")
+for p, lang in PROMO_LANG.items():
+    raw = RAW.get(p) or ""
+    bad = []
+    notes = [m.start() for m in re.finditer(r"data-free-note", raw)]
+    store = raw.find("data-appstore-badge href")
+    fleet = re.search(r"<!-- fleet:begin.*?<!-- fleet:end -->", raw, re.S)
+    if len(notes) != 2:
+        bad.append("плашек %d, нужно 2" % len(notes))
+    if not notes or store < 0 or notes[0] > store:
+        bad.append("нет плашки в первом экране (до кнопок магазинов)")
+    if not fleet or "data-free-note" not in fleet.group(0):
+        bad.append("нет плашки у цен автопарка")
+    say(not bad, "%s бесплатность %s%s" % (p, lang, ("  <- " + "; ".join(bad)) if bad else ": первый экран и цены"))
+
 print("\n[5] нет обещаний, что данные или местоположение не уходят")
 for p in PAGES:
     d = docs.get(p)

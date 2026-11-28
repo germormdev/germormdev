@@ -247,6 +247,14 @@ def main():
     judge("V. скрытый значок App Store на he.html", *run_check(site_v, live, released), "значок App Store скрыт")
     shutil.rmtree(site_v, ignore_errors=True)
 
+    # W. с первого экрана ru.html пропала плашка бесплатности
+    site_w = copy_site()
+    t = io.open(os.path.join(site_w, "ru.html"), encoding="utf-8", newline="").read()
+    t = re.sub(r"<!-- free:begin.*?<!-- free:end -->", "", t, count=1, flags=re.S)
+    io.open(os.path.join(site_w, "ru.html"), "w", encoding="utf-8", newline="").write(t)
+    judge("W. нет плашки бесплатности в первом экране ru.html", *run_check(site_w, live, released), "нет плашки в первом экране")
+    shutil.rmtree(site_w, ignore_errors=True)
+
     # H. список выпущенного не прочитан
     judge("H. список выпущенного недоступен", *run_check(site, live, os.path.join(work, "нет-такого.txt")),
           "НЕ ПРОЧИТАН")
