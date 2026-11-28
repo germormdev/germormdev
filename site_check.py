@@ -540,6 +540,53 @@ for p, lang in PROMO_LANG.items():
             bad.append("нет программы онлайн или почты")
     say(not bad, "%s автопарк %s%s" % (p, lang, ("  <- " + "; ".join(bad)) if bad else ""))
 
+print("\n[4.5] руководство автопарка для компании: на главной (раздел «Автопарк») и на странице Pro — страница справки и PDF языка страницы, оба живые (German 28.11.2026)")
+# Адреса — site_links.fleet_guide; страницу и PDF собирает tools/help/build_site.py дерева программы (GUIDES).
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from site_links import fleet_guide
+
+
+def live_pdf(url):
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "cargolog-site-check", "Range": "bytes=0-7"})
+        r = urllib.request.urlopen(req, timeout=30)
+        return r.read(8)[:5] == b"%PDF-"
+    except Exception:
+        return False
+
+
+def live_page(url, lang):
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "cargolog-site-check"})
+        t = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "replace")
+        return ('lang="%s"' % lang) in t and fleet_guide(lang)[1].rsplit("/", 1)[1] in t
+    except Exception:
+        return False
+
+
+GUIDE_PAGES = {"index.html": "en", "ru.html": "ru", "he.html": "he", "pro.html": "en", "pro-ru.html": "ru", "pro-he.html": "he"}
+alive = {}
+for p, lang in GUIDE_PAGES.items():
+    raw = RAW.get(p) if p in RAW else fetch(p)
+    page_url, pdf_url = fleet_guide(lang)
+    bad = []
+    if raw is None:
+        bad.append("страница не прочитана")
+    else:
+        if raw.count('href="%s"' % page_url) != 1:
+            bad.append("ссылка на страницу руководства %s не одна" % lang)
+        if raw.count('href="%s"' % pdf_url) != 1:
+            bad.append("ссылка на PDF %s не одна" % lang)
+        if p in PROMO_LANG and page_url not in (re.search(r"<!-- fleet:begin.*?<!-- fleet:end -->", raw, re.S) or re.match("", "")).group(0):
+            bad.append("ссылка не в разделе «Автопарк»")
+    if NO_FS:
+        bad_live = []
+    else:
+        if lang not in alive:
+            alive[lang] = (live_page(page_url, lang), live_pdf(pdf_url))
+        bad_live = [w for w, okk in zip(("страница справки не живая", "PDF не живой"), alive[lang]) if not okk]
+    say(not bad and not bad_live, "%s руководство %s%s" % (p, lang, ("  <- " + "; ".join(bad + bad_live)) if bad or bad_live else ""))
+
 print("\n[5] нет обещаний, что данные или местоположение не уходят")
 for p in PAGES:
     d = docs.get(p)

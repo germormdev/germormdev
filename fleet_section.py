@@ -7,6 +7,7 @@ VecturaBook Pro). Слова программы — строки app/src/main/re
 названы рядом. Снимки экранов: файлы fleet/<язык>-<N>.jpg (N — порядок); нет файлов языка — блока снимков нет.
 """
 import html, re, sys
+from site_links import fleet_guide
 from pathlib import Path
 
 SITE = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
@@ -47,6 +48,7 @@ T = {
     more="More than 10 trucks — by arrangement: ",
     pay="You can buy the fleet subscription in the version from Google Play or the App Store.",   # fleet_billing_no_store
     shots_h="Screenshots",
+    guide="How to set up a fleet and work with it — the guide for the company: ", guide_web="Guide on help.vecturabook.com",   # руководство: site_links.fleet_guide
 ),
 "ru": dict(
     title="Автопарк",
@@ -78,6 +80,7 @@ T = {
     more="Более 10 машин — по договорённости: ",
     pay="Оплатить автопарк можно в версии из Google Play или App Store.",
     shots_h="Снимки экранов",
+    guide="Как завести автопарк и работать с ним — руководство для компании: ", guide_web="Руководство на help.vecturabook.com",   # руководство: site_links.fleet_guide
 ),
 "he": dict(
     title="צי רכב",
@@ -109,6 +112,7 @@ T = {
     more="יותר מ-10 משאיות — בהסכמה: ",
     pay="אפשר לקנות מנוי לצי רכב בגרסה מ-Google Play או מ-App Store.",
     shots_h="צילומי מסך",
+    guide="איך מקימים צי רכב ואיך עובדים איתו — מדריך לחברה: ", guide_web="המדריך ב-help.vecturabook.com",   # руководство: site_links.fleet_guide
 ),
 }
 
@@ -145,6 +149,7 @@ def cell(t, period, per_month, cls):
 
 def section(lang):
     t = T[lang]
+    guide = fleet_guide(lang)
     head_row = "".join('<th class="px-1.5 md:px-3 py-2 font-semibold text-start">%s</th>' % t["periods"][p] for p in EUR)
     per_row = "".join(cell(t, p, EUR[p], ' font-bold text-gray-900') for p in EUR)
     rows = "\n".join(
@@ -186,6 +191,7 @@ def section(lang):
                 <p class="text-gray-700 mb-2">{t["more"]}<a href="mailto:{MAIL}?subject=VecturaBook%20{html.escape(t["title"])}" class="text-orange-600 hover:underline" dir="ltr">{MAIL}</a></p>
                 <p class="text-gray-700">{t["pay"]}</p>
             </div>
+            <p class="text-gray-700 mt-6"><i class="fa-solid fa-book-open text-orange-500" aria-hidden="true"></i> {t["guide"]}<a href="{guide[0]}" target="_blank" rel="noopener" class="text-orange-600 hover:underline">{t["guide_web"]}</a> · <a href="{guide[1]}" target="_blank" rel="noopener" class="text-orange-600 hover:underline" dir="ltr">PDF</a></p>
         </div>
     </section>
     <!-- fleet:end -->'''

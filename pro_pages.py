@@ -4,6 +4,7 @@
 Голова (палитра Tailwind, шрифты, Font Awesome) берётся из index.html как есть — та же, что у остальных страниц."""
 import html, re, sys
 from pathlib import Path
+from site_links import fleet_guide
 
 SITE = Path(sys.argv[1])
 index = (SITE / "index.html").read_text(encoding="utf-8")
@@ -51,6 +52,7 @@ T = {
         ("en-mac-service.jpg", 1147, 628, "Mac: “Service and inspection” — overdue first, by date, kilometres or engine hours"),
         ("en-android.jpg", 450, 1000, "Android: the truck card on a phone"),
     ],
+    guide_h='Fleet in the VecturaBook app', guide='For a small company the "Fleet" right in VecturaBook may be enough: drivers, trucks and codes for the drivers\' phones, 30 days free. How to set it up and work with it:', guide_web='Guide on help.vecturabook.com',   # руководство автопарка: site_links.fleet_guide
     contact_h="Let's talk about your fleet",
     contact="Tell us how many trucks and branches you have and what you work in now. We will answer by e-mail.",
     footer_privacy="Privacy Policy", footer_home="VecturaBook for drivers",
@@ -88,6 +90,7 @@ T = {
         ("ru-mac-service.jpg", 1147, 628, "Мак: «ТО и техосмотр» — просроченное первым, по дате, километрам или моточасам"),
         ("ru-android.jpg", 450, 1000, "Android: карточка машины на телефоне"),
     ],
+    guide_h='«Автопарк» в программе VecturaBook', guide='Небольшой фирме может хватить «Автопарка» в самой программе VecturaBook: водители, машины и коды для телефонов водителей, 30 дней бесплатно. Как всё завести и как с этим работать:', guide_web='Руководство на help.vecturabook.com',   # руководство автопарка: site_links.fleet_guide
     contact_h="Поговорим о вашем парке",
     contact="Напишите, сколько у вас машин и филиалов и в чём вы работаете сейчас. Ответим письмом.",
     footer_privacy="Политика конфиденциальности", footer_home="VecturaBook для водителей",
@@ -125,6 +128,7 @@ T = {
         ("he-mac-service.jpg", 1147, 628, "Mac: „טיפולים וטסט” — מה שעבר מועדו ראשון, לפי תאריך, קילומטרים או שעות מנוע"),
         ("he-android.jpg", 450, 1000, "אנדרואיד: כרטיס משאית בטלפון"),
     ],
+    guide_h='"צי רכב" באפליקציית VecturaBook', guide='לחברה קטנה ייתכן שיספיק "צי רכב" בתוך VecturaBook עצמה: נהגים, משאיות וקודים לטלפונים של הנהגים, 30 יום חינם. איך מגדירים הכול ואיך עובדים עם זה:', guide_web='המדריך ב-help.vecturabook.com',   # руководство автопарка: site_links.fleet_guide
     contact_h="בואו נדבר על הצי שלכם",
     contact="ספרו לנו כמה משאיות וסניפים יש לכם ובמה אתם עובדים היום. נענה במייל.",
     footer_privacy="מדיניות פרטיות", footer_home="VecturaBook לנהגים",
@@ -135,6 +139,7 @@ def e(s): return html.escape(s, quote=True)
 
 def page(lang):
     t = T[lang]; rtl = lang == "he"
+    guide = fleet_guide(lang)
     url = "https://vecturabook.com/" + PAGES[lang]
     mail = f"mailto:{MAIL}?subject=" + t["mail_subj"].replace(" ", "%20")
     alt_links = "\n".join(f'    <link rel="alternate" hreflang="{l}" href="https://vecturabook.com/{p}">' for l, p in PAGES.items())
@@ -252,6 +257,17 @@ def page(lang):
     </section>
 
 {shots_section}    <section class="py-16 border-t border-gray-200">
+        <div class="container mx-auto px-6 max-w-3xl">
+            <h2 class="text-2xl font-bold text-gray-900 mb-3"><i class="fa-solid fa-truck-ramp-box text-orange-500" aria-hidden="true"></i> {e(t["guide_h"])}</h2>
+            <p class="text-lg text-gray-700 mb-4">{e(t["guide"])}</p>
+            <div class="flex flex-wrap gap-3">
+                <a href="{e(guide[0])}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 border-2 border-orange-500 text-orange-600 hover:bg-orange-500 hover:text-gray-900 font-semibold py-2 px-5 rounded-full transition"><i class="fa-solid fa-book-open" aria-hidden="true"></i> {e(t["guide_web"])}</a>
+                <a href="{e(guide[1])}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 border-2 border-orange-500 text-orange-600 hover:bg-orange-500 hover:text-gray-900 font-semibold py-2 px-5 rounded-full transition" dir="ltr"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> PDF</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-16 border-t border-gray-200">
         <div class="container mx-auto px-6 max-w-3xl text-center">
             <h2 class="text-3xl font-bold text-gray-900 mb-4">{e(t["contact_h"])}</h2>
             <p class="text-lg text-gray-700 mb-8">{e(t["contact"])}</p>
