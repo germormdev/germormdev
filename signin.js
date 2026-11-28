@@ -423,6 +423,19 @@ async function loadVersions(maxCount = null) {
       }
     });
 
+    // Две версии в один день (2.8.0 и 2.8.1 — 14.11.2026, обе 12:00Z) Firestore отдаёт в порядке id документа, и 2.8.0
+    // вставала выше 2.8.1. Вторым ключом — номер версии по убыванию (28.11.2026).
+    const ms = (v) => (v.releasedAt && v.releasedAt.toMillis ? v.releasedAt.toMillis() : 0);
+    const num = (v) => String(v.version || "").split(".").map((x) => parseInt(x, 10) || 0);
+    const byVersion = (a, b) => {
+      const x = num(a), y = num(b);
+      for (let i = 0; i < Math.max(x.length, y.length); i++) {
+        if ((x[i] || 0) !== (y[i] || 0)) return (y[i] || 0) - (x[i] || 0);
+      }
+      return 0;
+    };
+    filtered.sort((a, b) => (ms(b) - ms(a)) || byVersion(a, b));
+
     if (filtered.length === 0) {
       container.innerHTML = `<p class="text-gray-500 text-center py-8">No versions for this language yet.</p>`;
       return;
