@@ -618,6 +618,18 @@ for p, lang in PROMO_LANG.items():
         bad.append("нет плашки у цен автопарка")
     say(not bad, "%s бесплатность %s%s" % (p, lang, ("  <- " + "; ".join(bad)) if bad else ": первый экран и цены"))
 
+print("\n[4.8] Pro: два варианта сервера — своя инфраструктура или облачный сервер под нашим управлением; «не в чужом облаке» не вернулось (German 28.11.2026)")
+PRO_CLOUD = {"pro.html": ("cloud server we", "someone else's cloud"), "pro-ru.html": ("облачном сервере", "чужом облаке"),
+             "pro-he.html": ("שרת בענן", "בענן של מישהו")}
+for p, (must, banned) in PRO_CLOUD.items():
+    raw = fetch(p) or ""
+    bad = []
+    if raw.count(must) < 2:
+        bad.append("облачный вариант назван не в описании и карточке «%s»" % must)
+    if banned in raw:
+        bad.append("вернулось «%s»" % banned)
+    say(not bad, "%s сервер%s" % (p, ("  <- " + "; ".join(bad)) if bad else ": своя инфраструктура или наш облачный"))
+
 print("\n[5] нет обещаний, что данные или местоположение не уходят")
 for p in PAGES:
     d = docs.get(p)

@@ -255,6 +255,14 @@ def main():
     judge("W. нет плашки бесплатности в первом экране ru.html", *run_check(site_w, live, released), "нет плашки в первом экране")
     shutil.rmtree(site_w, ignore_errors=True)
 
+    # X. на русской Pro вернулось «не в чужом облаке»
+    site_x = copy_site()
+    t = io.open(os.path.join(site_x, "pro-ru.html"), encoding="utf-8", newline="").read()
+    t = t.replace("В обоих случаях данные принадлежат вашей фирме", "Данные остаются в фирме, а не в чужом облаке. В обоих случаях данные принадлежат вашей фирме", 1)
+    io.open(os.path.join(site_x, "pro-ru.html"), "w", encoding="utf-8", newline="").write(t)
+    judge("X. «не в чужом облаке» на pro-ru.html", *run_check(site_x, live, released), "вернулось «чужом облаке»")
+    shutil.rmtree(site_x, ignore_errors=True)
+
     # H. список выпущенного не прочитан
     judge("H. список выпущенного недоступен", *run_check(site, live, os.path.join(work, "нет-такого.txt")),
           "НЕ ПРОЧИТАН")
