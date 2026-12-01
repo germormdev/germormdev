@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Раздел «Автопарк» на главных страницах (index.html, ru.html, he.html) — один источник текста трёх языков
+"""Раздел «Фирма» (прежде «Автопарк», переименован в программе 01.12.2026) на главных страницах (index.html, ru.html, he.html) — один источник текста трёх языков
 (задание German 18.11.2026, выходит с 2.8.2). Правка текста — здесь, потом `python3 fleet_section.py .`.
 
 Раздел ставится между метками <!-- fleet:begin --> и <!-- fleet:end --> (первый запуск ставит их перед блоком
@@ -19,27 +19,27 @@ TIERS = [3, 5, 10]
 
 T = {
 "en": dict(
-    title="Fleet",                                            # fleet_title
-    free_note="The driver's journal is free for a single driver, with no ads. Paid plans are only for a fleet — an owner with several trucks and drivers.",
+    title="Company",                                            # fleet_title
+    free_note="The driver's journal is free for a single driver, with no ads. Paid plans are only for a company — an owner with several trucks and drivers.",
     lead="For drivers, VecturaBook is free — journal, trips, refuels, PDF reports — as it has always been. "
-         "New in version 2.8.2: a fleet for the owner of a small company.",
-    owner_h="For the fleet owner",
+         "New in version 2.8.2: Company — for the owner of a small company.",
+    owner_h="For the company owner",
     owner=[
-        ("fa-building", "<strong>Create a fleet</strong> right in the app: email, the code from the email, the fleet name."),  # fleet_create
+        ("fa-building", "<strong>Create a company</strong> right in the app: email, the code from the email, the company name."),  # fleet_create
         ("fa-key", "Add drivers and give each one a code (<strong>Get code</strong>); assign trucks and trailers."),  # fleet_add_driver, fleet_get_code
         ("fa-eye", "See every driver's shifts, trips, waiting, refuels and cargo — on the phone and in the online program "
                    "<a href=\"https://" + WEB + "\" target=\"_blank\" rel=\"noopener\" class=\"text-orange-600 hover:underline\">" + WEB + "</a>."),
     ],
     driver_h="For the driver",
     driver=[
-        ("fa-right-to-bracket", "The driver enters the code from the fleet in the app — <strong>Join the fleet</strong>."),  # fleet_join_button
-        ("fa-book", "<strong>My journal</strong> and the fleet journal are kept apart; switching between them takes one tap."),  # journal_own
-        ("fa-box-archive", "A driver who leaves the fleet keeps their own history: My journal does not change, "
-                           "and the fleet journal stays on the phone for viewing and PDF reports."),  # fleet_leave_confirm
+        ("fa-right-to-bracket", "The driver enters the code from the company in the app — <strong>Join the company</strong>."),  # fleet_join_button
+        ("fa-book", "<strong>My journal</strong> and the company journal are kept apart; switching between them takes one tap."),  # journal_own
+        ("fa-box-archive", "A driver who leaves the company keeps their own history: My journal does not change, "
+                           "and the company journal stays on the phone for viewing and PDF reports."),  # fleet_leave_confirm
         ("fa-hand-holding-heart", "<strong>The driver never pays.</strong>"),
     ],
-    price_h="Fleet subscription",                             # fleet_billing_title
-    trial="30 days free for every new fleet.",
+    price_h="Company subscription",                             # fleet_billing_title
+    trial="30 days free for every new company.",
     per_truck="Price per truck per month",
     periods={"1m": "1 month", "6m": "6 months", "1y": "1 year"},   # fleet_billing_period_*
     tier="Up to {n} trucks",                                  # fleet_billing_tier
@@ -47,32 +47,32 @@ T = {
     total={"6m": "{v} for 6 months", "1y": "{v} for a year"},
     plan_h="Plan",
     more="More than 10 trucks — by arrangement: ",
-    pay="You can buy the fleet subscription in the version from Google Play or the App Store.",   # fleet_billing_no_store
+    pay="You can buy the company subscription in the version from Google Play or the App Store.",   # fleet_billing_no_store
     shots_h="Screenshots",
-    guide="How to set up a fleet and work with it — the guide for the company: ", guide_web="Guide on help.vecturabook.com",   # руководство: site_links.fleet_guide
+    guide="How to set up a company and work with it — the guide for the company: ", guide_web="Guide on help.vecturabook.com",   # руководство: site_links.fleet_guide
 ),
 "ru": dict(
-    title="Автопарк",
-    free_note="Журнал водителя для одиночного водителя — бесплатно и без рекламы. Платные тарифы — только для автопарка: владельца с несколькими машинами и водителями.",
+    title="Фирма",                                            # fleet_title
+    free_note="Журнал водителя для одиночного водителя — бесплатно и без рекламы. Платные тарифы — только для фирмы: владельца с несколькими машинами и водителями.",
     lead="Для водителя VecturaBook бесплатна — журнал, рейсы, заправки, отчёты PDF, как и была. "
-         "Новое в версии 2.8.2 — автопарк для владельца небольшой фирмы.",
-    owner_h="Владельцу автопарка",
+         "Новое в версии 2.8.2 — «Фирма» для владельца небольшой фирмы.",
+    owner_h="Владельцу фирмы",
     owner=[
-        ("fa-building", "<strong>Завести автопарк</strong> можно прямо в программе: почта, код из письма, название автопарка."),
-        ("fa-key", "Водители добавляются в автопарк и получают коды (<strong>Получить код</strong>); им назначаются машины и прицепы."),
+        ("fa-building", "<strong>Завести фирму</strong> можно прямо в программе: почта, код из письма, название фирмы."),
+        ("fa-key", "Водители добавляются в фирму и получают коды (<strong>Получить код</strong>); им назначаются машины и прицепы."),
         ("fa-eye", "Смены, рейсы, ожидание, заправки и груз каждого водителя видны на телефоне и в программе онлайн "
                    "<a href=\"https://" + WEB + "\" target=\"_blank\" rel=\"noopener\" class=\"text-orange-600 hover:underline\">" + WEB + "</a>."),
     ],
     driver_h="Водителю",
     driver=[
-        ("fa-right-to-bracket", "Код от автопарка вводится в программе — <strong>Войти в автопарк</strong>."),
-        ("fa-book", "<strong>Мой журнал</strong> и журнал автопарка ведутся раздельно, переключение — одним касанием."),
-        ("fa-box-archive", "Водитель, покинувший автопарк, сохраняет свою историю: Мой журнал не меняется, "
-                           "а журнал автопарка остаётся на телефоне для просмотра и отчётов PDF."),
+        ("fa-right-to-bracket", "Код от фирмы вводится в программе — <strong>Войти в фирму</strong>."),
+        ("fa-book", "<strong>Мой журнал</strong> и журнал фирмы ведутся раздельно, переключение — одним касанием."),
+        ("fa-box-archive", "Водитель, покинувший фирму, сохраняет свою историю: Мой журнал не меняется, "
+                           "а журнал фирмы остаётся на телефоне для просмотра и отчётов PDF."),
         ("fa-hand-holding-heart", "<strong>Водитель никогда не платит.</strong>"),
     ],
-    price_h="Подписка на автопарк",
-    trial="30 дней бесплатно для каждого нового автопарка.",
+    price_h="Подписка фирмы",
+    trial="30 дней бесплатно для каждой новой фирмы.",
     per_truck="Цена за машину в месяц",
     periods={"1m": "1 месяц", "6m": "6 месяцев", "1y": "1 год"},
     tier="До {n} машин",
@@ -80,32 +80,32 @@ T = {
     total={"6m": "{v} за полгода", "1y": "{v} за год"},
     plan_h="Пакет",
     more="Более 10 машин — по договорённости: ",
-    pay="Оплатить автопарк можно в версии из Google Play или App Store.",
+    pay="Оплатить фирму можно в версии из Google Play или App Store.",
     shots_h="Снимки экранов",
-    guide="Как завести автопарк и работать с ним — руководство для компании: ", guide_web="Руководство на help.vecturabook.com",   # руководство: site_links.fleet_guide
+    guide="Как завести фирму и работать с ней — руководство для фирмы: ", guide_web="Руководство на help.vecturabook.com",   # руководство: site_links.fleet_guide
 ),
 "he": dict(
-    title="צי רכב",
-    free_note="יומן הנהג חינמי לנהג יחיד, בלי פרסומות. חבילות בתשלום — רק לצי רכב: בעלים עם כמה משאיות ונהגים.",
+    title="החברה",                                            # fleet_title
+    free_note="יומן הנהג חינמי לנהג יחיד, בלי פרסומות. חבילות בתשלום — רק לחברה: בעלים עם כמה משאיות ונהגים.",
     lead="לנהג VecturaBook חינמית — יומן, נסיעות, תדלוקים, דוחות PDF — כמו תמיד. "
-         "חדש בגרסה 2.8.2: צי רכב לבעלים של חברה קטנה.",
-    owner_h="לבעלים של צי הרכב",
+         "חדש בגרסה 2.8.2: «החברה» — לבעלים של חברה קטנה.",
+    owner_h="לבעלים של החברה",
     owner=[
-        ("fa-building", "<strong>פתח צי רכב</strong> — ישירות באפליקציה: דוא״ל, הקוד מהמייל, שם צי הרכב."),
+        ("fa-building", "<strong>פתח חברה</strong> — ישירות באפליקציה: דוא״ל, הקוד מהמייל, שם החברה."),
         ("fa-key", "מוסיפים נהגים ונותנים לכל אחד קוד (<strong>קבל קוד</strong>); משייכים להם משאיות ונגררים."),
         ("fa-eye", "המשמרות, הנסיעות, ההמתנה, התדלוקים והמשא של כל נהג — בטלפון ובתוכנית באינטרנט "
                    "<a href=\"https://" + WEB + "\" target=\"_blank\" rel=\"noopener\" class=\"text-orange-600 hover:underline\" dir=\"ltr\">" + WEB + "</a>."),
     ],
     driver_h="לנהג",
     driver=[
-        ("fa-right-to-bracket", "את הקוד מצי הרכב מזינים באפליקציה — <strong>הצטרף לצי הרכב</strong>."),
-        ("fa-book", "<strong>היומן שלי</strong> ויומן צי הרכב נפרדים; המעבר ביניהם — בנגיעה אחת."),
-        ("fa-box-archive", "נהג שעזב את צי הרכב שומר את ההיסטוריה שלו: היומן שלי לא משתנה, "
-                           "ויומן צי הרכב נשאר בטלפון לצפייה ולדוחות PDF."),
+        ("fa-right-to-bracket", "את הקוד מהחברה מזינים באפליקציה — <strong>הצטרף לחברה</strong>."),
+        ("fa-book", "<strong>היומן שלי</strong> ויומן החברה נפרדים; המעבר ביניהם — בנגיעה אחת."),
+        ("fa-box-archive", "נהג שעזב את החברה שומר את ההיסטוריה שלו: היומן שלי לא משתנה, "
+                           "ויומן החברה נשאר בטלפון לצפייה ולדוחות PDF."),
         ("fa-hand-holding-heart", "<strong>הנהג אף פעם לא משלם.</strong>"),
     ],
-    price_h="מנוי לצי רכב",
-    trial="30 ימים חינם לכל צי רכב חדש.",
+    price_h="מנוי לחברה",
+    trial="30 ימים חינם לכל חברה חדשה.",
     per_truck="מחיר למשאית לחודש",
     periods={"1m": "חודש אחד", "6m": "6 חודשים", "1y": "שנה אחת"},
     tier="עד {n} משאיות",
@@ -113,9 +113,9 @@ T = {
     total={"6m": "{v} לחצי שנה", "1y": "{v} לשנה"},
     plan_h="חבילה",
     more="יותר מ-10 משאיות — בהסכמה: ",
-    pay="אפשר לקנות מנוי לצי רכב בגרסה מ-Google Play או מ-App Store.",
+    pay="אפשר לקנות מנוי לחברה בגרסה מ-Google Play או מ-App Store.",
     shots_h="צילומי מסך",
-    guide="איך מקימים צי רכב ואיך עובדים איתו — מדריך לחברה: ", guide_web="המדריך ב-help.vecturabook.com",   # руководство: site_links.fleet_guide
+    guide="איך פותחים חברה ואיך עובדים איתה — מדריך לחברה: ", guide_web="המדריך ב-help.vecturabook.com",   # руководство: site_links.fleet_guide
 ),
 }
 
@@ -159,7 +159,7 @@ def section(lang):
         '                        <tr class="border-t border-gray-200"><td class="px-1.5 md:px-3 py-2 align-top">%s</td>%s</tr>' % (
             t["tier"].format(n=n), "".join(cell(t, p, n * EUR[p], '') for p in EUR))
         for n in TIERS)
-    return f'''<!-- fleet:begin — раздел «Автопарк» (German 18.11.2026, 2.8.2). Не править руками: fleet_section.py -->
+    return f'''<!-- fleet:begin — раздел «Фирма» (German 18.11.2026, 2.8.2; название — 01.12.2026). Не править руками: fleet_section.py -->
     <section id="fleet" data-fleet="{lang}" class="container mx-auto px-6 mb-14 max-w-4xl">
         <div class="bg-white border border-gray-200 rounded-2xl p-4 md:p-8 shadow-sm">
             <h2 class="text-3xl font-bold text-gray-900 mb-4 pb-2 border-b-2 border-orange-500 inline-block"><i class="fa-solid fa-truck-ramp-box text-orange-500" aria-hidden="true"></i> {t["title"]}</h2>
@@ -202,7 +202,7 @@ def section(lang):
 
 
 def hero_note(lang):
-    """Бесплатность в первом экране главной (German 28.11.2026) — та же строка, что у цен автопарка."""
+    """Бесплатность в первом экране главной (German 28.11.2026) — та же строка, что у цен фирмы."""
     return ('<!-- free:begin — из fleet_section.py, руками не править -->\n'
             '        <p class="inline-flex items-center gap-2 text-base md:text-lg text-green-800 bg-green-50 border border-green-200 '
             'rounded-2xl px-4 py-2 mb-8 max-w-2xl mx-auto" data-free-note><i class="fa-solid fa-circle-check text-green-600" aria-hidden="true"></i>'
