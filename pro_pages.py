@@ -50,7 +50,7 @@ T = {
         ("en-mac-service.jpg", 1147, 628, "Mac: “Service and inspection” — overdue first, by date, kilometres or engine hours"),
         ("en-android.jpg", 450, 1000, "Android: the truck card on a phone"),
     ],
-    guide_h='Company in the VecturaBook app', guide='For a small company the "Company" section right in VecturaBook may be enough: drivers, trucks and codes for the drivers\' phones, 30 days free. How to set it up and work with it:', guide_web='Guide on help.vecturabook.com',   # руководство автопарка: site_links.fleet_guide
+    guide_h='Company in the VecturaBook app', guide='For a small company the "Company" section right in VecturaBook may be enough: drivers, trucks and codes for the drivers\' phones; beta testing — free for now. How to set it up and work with it:', guide_web='Guide on help.vecturabook.com',   # руководство автопарка: site_links.fleet_guide
     contact_h="Let's talk about your fleet",
     contact="Tell us how many trucks and branches you have and what you work in now. We will answer by e-mail.",
     footer_privacy="Privacy Policy", footer_home="VecturaBook for drivers",
@@ -88,7 +88,7 @@ T = {
         ("ru-mac-service.jpg", 1147, 628, "Мак: «ТО и техосмотр» — просроченное первым, по дате, километрам или моточасам"),
         ("ru-android.jpg", 450, 1000, "Android: карточка машины на телефоне"),
     ],
-    guide_h='«Фирма» в программе VecturaBook', guide='Небольшой фирме может хватить раздела «Фирма» в самой программе VecturaBook: водители, машины и коды для телефонов водителей, 30 дней бесплатно. Как всё завести и как с этим работать:', guide_web='Руководство на help.vecturabook.com',   # руководство автопарка: site_links.fleet_guide
+    guide_h='«Фирма» в программе VecturaBook', guide='Небольшой фирме может хватить раздела «Фирма» в самой программе VecturaBook: водители, машины и коды для телефонов водителей; бета-тестирование, пока бесплатно. Как всё завести и как с этим работать:', guide_web='Руководство на help.vecturabook.com',   # руководство автопарка: site_links.fleet_guide
     contact_h="Поговорим о вашем парке",
     contact="Напишите, сколько у вас машин и филиалов и в чём вы работаете сейчас. Ответим письмом.",
     footer_privacy="Политика конфиденциальности", footer_home="VecturaBook для водителей",
@@ -126,7 +126,7 @@ T = {
         ("he-mac-service.jpg", 1147, 628, "Mac: „טיפולים וטסט” — מה שעבר מועדו ראשון, לפי תאריך, קילומטרים או שעות מנוע"),
         ("he-android.jpg", 450, 1000, "אנדרואיד: כרטיס משאית בטלפון"),
     ],
-    guide_h='"החברה" באפליקציית VecturaBook', guide='לחברה קטנה ייתכן שיספיק "החברה" בתוך VecturaBook עצמה: נהגים, משאיות וקודים לטלפונים של הנהגים, 30 יום חינם. איך מגדירים הכול ואיך עובדים עם זה:', guide_web='המדריך ב-help.vecturabook.com',   # руководство автопарка: site_links.fleet_guide
+    guide_h='"החברה" באפליקציית VecturaBook', guide='לחברה קטנה ייתכן שיספיק "החברה" בתוך VecturaBook עצמה: נהגים, משאיות וקודים לטלפונים של הנהגים; בדיקת בטא — בינתיים בחינם. איך מגדירים הכול ואיך עובדים עם זה:', guide_web='המדריך ב-help.vecturabook.com',   # руководство автопарка: site_links.fleet_guide
     contact_h="בואו נדבר על הצי שלכם",
     contact="ספרו לנו כמה משאיות וסניפים יש לכם ובמה אתם עובדים היום. נענה במייל.",
     footer_privacy="מדיניות פרטיות", footer_home="VecturaBook לנהגים",

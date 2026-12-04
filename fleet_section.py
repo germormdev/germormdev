@@ -39,7 +39,8 @@ T = {
         ("fa-hand-holding-heart", "<strong>The driver never pays.</strong>"),
     ],
     price_h="Company subscription",                             # fleet_billing_title
-    trial="30 days free for every new company.",
+    trial="Beta testing — free for now. The prices below apply after the beta.",   # fleet_beta_free
+    hero_beta="Company: beta testing — free for now.",   # fleet_title, fleet_beta_free
     per_truck="Price per truck per month",
     periods={"1m": "1 month", "6m": "6 months", "1y": "1 year"},   # fleet_billing_period_*
     tier="Up to {n} trucks",                                  # fleet_billing_tier
@@ -72,7 +73,8 @@ T = {
         ("fa-hand-holding-heart", "<strong>Водитель никогда не платит.</strong>"),
     ],
     price_h="Подписка фирмы",
-    trial="30 дней бесплатно для каждой новой фирмы.",
+    trial="Бета-тестирование, пока бесплатно. Цены ниже — после бета-тестирования.",   # fleet_beta_free
+    hero_beta="Фирма: бета-тестирование, пока бесплатно.",   # fleet_title, fleet_beta_free
     per_truck="Цена за машину в месяц",
     periods={"1m": "1 месяц", "6m": "6 месяцев", "1y": "1 год"},
     tier="До {n} машин",
@@ -105,7 +107,8 @@ T = {
         ("fa-hand-holding-heart", "<strong>הנהג אף פעם לא משלם.</strong>"),
     ],
     price_h="מנוי לחברה",
-    trial="30 ימים חינם לכל חברה חדשה.",
+    trial="בדיקת בטא — בינתיים בחינם. המחירים למטה — אחרי בדיקת הבטא.",   # fleet_beta_free
+    hero_beta="חברה: בדיקת בטא — בינתיים בחינם.",   # fleet_title, fleet_beta_free
     per_truck="מחיר למשאית לחודש",
     periods={"1m": "חודש אחד", "6m": "6 חודשים", "1y": "שנה אחת"},
     tier="עד {n} משאיות",
@@ -181,7 +184,7 @@ def section(lang):
 {shots(lang, t)}            <div class="bg-orange-50 border border-orange-200 rounded-2xl p-3 md:p-6">
                 <h3 class="text-xl font-bold text-gray-900 mb-2">{t["price_h"]}</h3>
                 <p class="text-green-800 bg-green-50 border border-green-200 rounded-xl px-3 py-2 mb-3" data-free-note><i class="fa-solid fa-circle-check text-green-600" aria-hidden="true"></i> {t["free_note"]}</p>
-                <p class="text-gray-800 font-semibold mb-4">{t["trial"]}</p>
+                <p class="text-gray-800 font-semibold mb-4" data-beta-note>{t["trial"]}</p>
                 <div class="overflow-x-auto mb-4">
                     <table class="w-full text-start text-gray-700 text-xs sm:text-sm md:text-base">
                         <thead><tr class="text-gray-900"><th class="px-1.5 md:px-3 py-2 font-semibold text-start">{t["plan_h"]}</th>{head_row}</tr></thead>
@@ -206,7 +209,7 @@ def hero_note(lang):
     return ('<!-- free:begin — из fleet_section.py, руками не править -->\n'
             '        <p class="inline-flex items-center gap-2 text-base md:text-lg text-green-800 bg-green-50 border border-green-200 '
             'rounded-2xl px-4 py-2 mb-8 max-w-2xl mx-auto" data-free-note><i class="fa-solid fa-circle-check text-green-600" aria-hidden="true"></i>'
-            '<span>%s</span></p>\n        <!-- free:end -->' % T[lang]["free_note"])
+            '<span>%s<br><strong data-beta-note>%s</strong></span></p>\n        <!-- free:end -->' % (T[lang]["free_note"], T[lang]["hero_beta"]))
 
 
 HERO_ANCHOR = re.compile(r'(<p id="content-hero-subtitle".*?</p>)', re.S)
